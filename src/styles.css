@@ -282,6 +282,33 @@ button.icon-btn {
   box-shadow: var(--shadow-sm);
 }
 
+.sidebar-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 2px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-controls label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--purple-soft);
+  font-size: 0.68rem;
+}
+
+.sidebar-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 7px;
+  color: #f8f5ff;
+  background: var(--panel-elevated);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.72rem;
+}
+
 .sidebar-scrollable {
   flex: 1;
   min-height: 0;
@@ -322,6 +349,7 @@ button.icon-btn {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 5px;
   font-size: 0.72rem;
   color: var(--purple-soft);
 }
@@ -331,6 +359,37 @@ button.icon-btn {
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: 600;
+}
+
+.module-time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.module-relevance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.relevance-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.relevance-hoch .relevance-dot {
+  background: #fb7185;
+}
+
+.relevance-mittel .relevance-dot {
+  background: #facc15;
+}
+
+.relevance-niedrig .relevance-dot {
+  background: #4ade80;
 }
 
 .module-card strong {

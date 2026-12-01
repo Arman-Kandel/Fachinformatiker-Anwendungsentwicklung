@@ -1,0 +1,166 @@
+{
+  "quizId": "ap1-12-kundenberatung-quiz",
+  "title": "Kundenberatung & Kommunikation - Quiz",
+  "questions": [
+    {
+      "id": "ap1-12-kundenberatung-q1",
+      "question": "Wie beginnt eine zielgruppengerechte Beratung?",
+      "options": [
+        "Mit der Ermittlung des Kundenbedarfs",
+        "Mit der Auswahl einer Marke",
+        "Mit dem Kauf ohne Rücksprache",
+        "Mit dem Versand aller Angebote"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Bedarfsermittlung ist erster Schritt der Arbeitsplatzberatung.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-12-kundenberatung-q2",
+      "question": "Was erfolgt nach der Einrichtung beim Kunden?",
+      "options": [
+        "Eine Einweisung in die Nutzung",
+        "Eine Änderung der Vertragsparteien",
+        "Eine automatische Datenlöschung",
+        "Eine Werbekampagne"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Kundeneinweisung gehört zur Leistungserbringung.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-12-kundenberatung-q3",
+      "question": "Welche Auswahl soll auf die Situation abgestimmt sein?",
+      "options": [
+        "Hard- und Software passend zum Bedarf",
+        "Alle verfügbaren Module",
+        "Nur das teuerste Gerät",
+        "Nur die Werbeaussage"
+      ],
+      "correctIndex": 0,
+      "explanation": "Passende Hard- und Software werden nach Bedarfsermittlung ausgewählt.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-12-kundenberatung-q4",
+      "question": "Was unterstützt verständliche Beratung?",
+      "options": [
+        "Bedarfssprache und klare technische Einordnung",
+        "Jargon ohne Erklärung",
+        "Unklare Zusagen",
+        "Verzicht auf Rückfragen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Technische Auswahl und Einweisung sollten zum ermittelten Bedarf passen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-12-kundenberatung-q5",
+      "question": "Was gehört zur Leistungskontrolle?",
+      "options": [
+        "Nachweis von Umfang und Funktion",
+        "Nur das Datum des Angebots",
+        "Nur die Anzahl der Screenshots",
+        "Nur die Farbe der Oberfläche"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Leistungserbringung wird kontrolliert und protokolliert.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-12-kundenberatung-q6",
+      "question": "Warum wird die Leistung protokolliert?",
+      "options": [
+        "Damit Vereinbarungen und Ergebnisse nachvollziehbar bleiben",
+        "Damit keine Abnahme nötig ist",
+        "Damit alle Hardware ersetzt wird",
+        "Damit Kundenbedarfe entfallen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Protokollierte Leistung schafft einen Nachweis über Umfang und Ergebnis.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-12-kundenberatung-q7",
+      "question": "Welche Information ist für eine Beratung zentral?",
+      "options": [
+        "Einsatzzweck und Nutzeranforderungen",
+        "Nur der Listenpreis",
+        "Nur persönliche Vorlieben des Verkäufers",
+        "Nur die Seriennummer"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die zielgruppengerechte Bedarfsermittlung bildet die Grundlage der Beratung.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-12-kundenberatung-q8",
+      "question": "Welche Haltung unterstützt die Kundeneinweisung?",
+      "options": [
+        "Einfache Schritte und Gelegenheit zum Nachfragen",
+        "Ungeprüfte Behauptungen",
+        "Keine Dokumentation",
+        "Verdeckte Kosten"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Einweisung soll verständlich zur Nutzung des eingerichteten Arbeitsplatzes führen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

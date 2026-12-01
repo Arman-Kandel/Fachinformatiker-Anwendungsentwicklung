@@ -1,0 +1,76 @@
+{
+  "moduleId": "ap1-16-softwareentwicklung",
+  "exam": "AP1",
+  "title": "Softwareentwicklung",
+  "difficulty": "mittel",
+  "status": "ready",
+  "tags": [
+    "AP1",
+    "Softwareentwicklung",
+    "Sicherheit",
+    "Kanban"
+  ],
+  "learningObjectives": [
+    "Anwendungssicherheit als Teil der Entwicklung beachten.",
+    "OWASP-Proaktive Kontrollen konsistent anwenden.",
+    "Kanban-Elemente für die Arbeitssteuerung einordnen."
+  ],
+  "dependencies": [
+    "ap1-03-pruefungsrahmen",
+    "ap1-06-it-sicherheit"
+  ],
+  "examRelevance": "hoch",
+  "estimatedMinutes": 18,
+  "sourceRefs": [
+    {
+      "sourceId": "OWASP-PROACTIVE-CONTROLS",
+      "quote": "The goal of the OWASP Top 10 Proactive Controls project is to raise awareness about application security by describing the most important areas of concern that software developers must be aware of.",
+      "section": "About this Project / Aim and Objective",
+      "type": "official"
+    }
+  ],
+  "sections": [
+    {
+      "id": "security",
+      "type": "theory",
+      "title": "Anwendungssicherheit",
+      "content": "OWASP Proactive Controls machen Entwickler auf wichtige Bereiche der Anwendungssicherheit aufmerksam und fördern eine sichere Entwicklungsgrundlage.",
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "The goal of the OWASP Top 10 Proactive Controls project is to raise awareness about application security by describing the most important areas of concern that software developers must be aware of.",
+          "section": "About this Project / Aim and Objective",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "kontrollen",
+      "type": "theory",
+      "title": "Konsistente Kontrollen",
+      "content": "Sicherheitskontrollen sollen konsistent und umfassend in allen Anwendungen verwendet werden.",
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "These controls should be used consistently and thoroughly throughout all applications.",
+          "section": "How to Use this Document",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "kanban",
+      "type": "summary",
+      "title": "Kanban in der Entwicklung",
+      "content": "Kanban begrenzt laufende Arbeit mit WIP-Limits und verwendet Pull statt Push. Die Spalten bilden Prozessschritte ab.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Kanban-Board: WIP-Limit (work in progress), Pull statt Push, Spalten entsprechen Prozessschritten",
+          "section": "Themencluster > Methoden und Modelle",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

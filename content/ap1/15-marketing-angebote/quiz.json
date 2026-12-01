@@ -1,0 +1,166 @@
+{
+  "quizId": "ap1-15-marketing-angebote-quiz",
+  "title": "Marketing & Angebotsvergleich - Quiz",
+  "questions": [
+    {
+      "id": "ap1-15-marketing-angebote-q1",
+      "question": "Welche Preiskette nennt die Handelskalkulation?",
+      "options": [
+        "Listeneinkaufspreis bis Listenverkaufspreis",
+        "Nur Bruttopreis",
+        "Nur Kundenrabatt",
+        "Nur Mehrwertsteuer"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Handelskalkulation führt Einkäufe, Bezug, Selbstkosten und Verkaufspreise an.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "section": "Themencluster > Angebotsvergleich",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-15-marketing-angebote-q2",
+      "question": "Wie wird der Deckungsbeitrag beschrieben?",
+      "options": [
+        "Stückpreis minus variable Stückkosten",
+        "Gesamtkosten minus Umsatz",
+        "Fixkosten minus variable Kosten",
+        "Listenpreis plus Bezugskosten"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Deckungsbeitrag entspricht dem Stückpreis abzüglich variabler Stückkosten.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Deckungsbeitrag: Stückpreis – variable Stückkosten",
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-15-marketing-angebote-q3",
+      "question": "Was soll ein Angebotsvergleich berücksichtigen?",
+      "options": [
+        "Kosten und Konditionen der Angebote",
+        "Nur die Unternehmensgröße",
+        "Nur die Werbefarbe",
+        "Nur die Lieferzeit des letzten Angebots"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Angebotsvergleich setzt die Kalkulationsbestandteile miteinander in Beziehung.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "section": "Themencluster > Angebotsvergleich",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-15-marketing-angebote-q4",
+      "question": "Welcher Faktor gehört zur Angebotsauswahl?",
+      "options": [
+        "Der Kundennutzen",
+        "Nur der Markenname",
+        "Nur der Werbeumfang",
+        "Nur die Rabattfarbe"
+      ],
+      "correctIndex": 0,
+      "explanation": "Angebote werden passend zum ermittelten Kundenbedarf ausgewählt.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-15-marketing-angebote-q5",
+      "question": "Warum ist transparente Kalkulation wichtig?",
+      "options": [
+        "Sie macht Kosten und Preisbestandteile nachvollziehbar",
+        "Sie ersetzt Kundenbedarfe",
+        "Sie garantiert einen Gewinn",
+        "Sie beseitigt Angebotsschwankungen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Kalkulation zeigt nachvollziehbare Preisbestandteile.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "section": "Themencluster > Angebotsvergleich",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-15-marketing-angebote-q6",
+      "question": "Welche Zielgruppe soll bei der Auswahl berücksichtigt werden?",
+      "options": [
+        "Die tatsächlichen Nutzer und ihre Anforderungen",
+        "Nur die Geschäftsleitung",
+        "Nur die Lieferanten",
+        "Nur die Konkurrenz"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Auswahl erfolgt zielgruppengerecht nach Kundenbedarf.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-15-marketing-angebote-q7",
+      "question": "Welche Kostenart gehört zur Bezugskalkulation?",
+      "options": [
+        "Bezugskosten",
+        "Nur Werbekosten",
+        "Nur Kundenguthaben",
+        "Nur Abschreibungen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Bezugspreis ist Bestandteil der Handelskalkulation.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "section": "Themencluster > Angebotsvergleich",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-15-marketing-angebote-q8",
+      "question": "Was ist die wirtschaftliche Funktion eines Angebotsvergleichs?",
+      "options": [
+        "Unterschiedliche Angebote vergleichbar bewerten",
+        "Alle Angebote gleich behandeln",
+        "Kundenwünsche ignorieren",
+        "Marketingkosten eliminieren"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Vergleich berücksichtigt Kostenbestandteile und Konditionen verschiedener Angebote.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "section": "Themencluster > Angebotsvergleich",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

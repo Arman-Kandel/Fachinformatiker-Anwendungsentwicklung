@@ -95,10 +95,10 @@
       "explanation": "Bei einer 1:n-Beziehung kann z. B. ein Kunde mehrere Bestellungen haben, aber jede Bestellung gehört genau einem Kunden. Die 'n'-Seite enthält den Fremdschlüssel.",
       "sourceRefs": [
         {
-          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "sourceId": "FIAUSBV",
           "quote": "Datenbankmodelle unterscheiden, Daten organisieren und speichern sowie Abfragen erstellen",
-          "section": "Themencluster > Datenmodellierung",
-          "type": "educational-guide"
+          "section": "Anlage, Berufsbildposition 4 Buchstabe e",
+          "type": "official"
         }
       ]
     },
@@ -116,7 +116,7 @@
       "sourceRefs": [
         {
           "sourceId": "MICROSOFT-DB-NORMALIZATION",
-          "quote": "Normalization is the process of organizing data in a database. It includes creating tables and establishing relationships between those tables",
+          "quote": "Normalization is the process of organizing data in a database. It includes creating tables and establishing relationships between those tables according to rules designed both to protect the data and to make the database more flexible by eliminating redundancy and inconsistent dependency.",
           "section": "Description of normalization",
           "type": "official"
         }
@@ -215,10 +215,10 @@
       "explanation": "Dokumentenorientierte Datenbanken (z. B. MongoDB) speichern Daten als JSON- oder BSON-Dokumente. Sie benötigen kein fixes Schema, was sie flexibel für unstrukturierte oder sich ändernde Daten macht.",
       "sourceRefs": [
         {
-          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "sourceId": "FIAUSBV",
           "quote": "Datenbankmodelle unterscheiden, Daten organisieren und speichern sowie Abfragen erstellen",
-          "section": "Themencluster > Datenmodellierung",
-          "type": "educational-guide"
+          "section": "Anlage, Berufsbildposition 4 Buchstabe e",
+          "type": "official"
         }
       ]
     }

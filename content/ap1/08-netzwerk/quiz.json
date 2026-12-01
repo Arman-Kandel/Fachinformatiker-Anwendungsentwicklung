@@ -1,0 +1,166 @@
+{
+  "quizId": "ap1-08-netzwerk-quiz",
+  "title": "Netzwerkgrundlagen - Quiz",
+  "questions": [
+    {
+      "id": "ap1-08-netzwerk-q1",
+      "question": "Welche Eigenschaft kennzeichnet TCP?",
+      "options": [
+        "Zuverlässige, geordnete Byte-Übertragung",
+        "Zustandslose Nachrichtenübertragung",
+        "Unabhängige Grafikverarbeitung",
+        "Automatische Verschlüsselung jedes Bytes"
+      ],
+      "correctIndex": 0,
+      "explanation": "TCP stellt Anwendungen einen zuverlässigen, geordneten Byte-Stream bereit.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP provides a reliable, in-order, byte-stream service to applications.",
+          "section": "Abstract",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-08-netzwerk-q2",
+      "question": "Wofür werden TCP-Portnummern verwendet?",
+      "options": [
+        "Zur Identifikation von Diensten und zum Multiplexing von Datenflüssen",
+        "Zur Bildung privater IP-Adressen",
+        "Zur Prüfung von Dateisignaturen",
+        "Zur Festlegung der Bildschirmauflösung"
+      ],
+      "correctIndex": 0,
+      "explanation": "TCP verwendet Portnummern zur Zuordnung von Diensten und Kommunikationsflüssen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP uses port numbers to identify application services and to multiplex distinct flows between hosts.",
+          "section": "2.2 Key TCP Concepts",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-08-netzwerk-q3",
+      "question": "Wofür ist RFC 8200 zuständig?",
+      "options": [
+        "Für die Spezifikation von IPv6",
+        "Für private IPv4-Adressen",
+        "Für TLS-Zertifikate",
+        "Für SQL-Abfragen"
+      ],
+      "correctIndex": 0,
+      "explanation": "RFC 8200 spezifiziert die Internet-Protokoll-Version 6.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC8200",
+          "quote": "This document specifies version 6 of the Internet Protocol (IPv6).",
+          "section": "Abstract",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-08-netzwerk-q4",
+      "question": "Wofür beschreibt RFC 1918 die Adressallokation?",
+      "options": [
+        "Für private Internets",
+        "Für öffentliche DNS-Rootserver",
+        "Für Ethernet-MCAs",
+        "Für Programmsignaturen"
+      ],
+      "correctIndex": 0,
+      "explanation": "RFC 1918 beschreibt die Adressallokation für private Internets.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC1918",
+          "quote": "This document describes address allocation for private internets.",
+          "section": "1. Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-08-netzwerk-q5",
+      "question": "Wie unterstützt TCP die Zuverlässigkeit?",
+      "options": [
+        "Erkennung von Paketverlusten und erneute Übertragung",
+        "Automatische Änderung aller IP-Adressen",
+        "Direkte Verschlüsselung der Hardware",
+        "Ausschließliche Übertragung in Broadcasts"
+      ],
+      "correctIndex": 0,
+      "explanation": "TCP erkennt Verluste beziehungsweise Fehler und korrigiert sie durch erneute Übertragung.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP reliability consists of detecting packet losses (via sequence numbers) and errors (via per-segment checksums), as well as correction via retransmission.",
+          "section": "2.2 Key TCP Concepts",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-08-netzwerk-q6",
+      "question": "Welche Aussage über TCP-Datenfluss trifft zu?",
+      "options": [
+        "Der Datenstrom kann in beide Richtungen übertragen werden",
+        "TCP verwendet niemals Portnummern",
+        "TCP ersetzt die IP-Adresse",
+        "TCP ist ausschließlich ein Verschlüsselungsverfahren"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die TCP-Spezifikation beschreibt eine bidirektionale Datenübertragung im Datenfluss.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP provides a reliable, in-order, byte-stream service to applications.",
+          "section": "Abstract",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-08-netzwerk-q7",
+      "question": "Welche Rolle haben private Adressbereiche?",
+      "options": [
+        "Kommunikation innerhalb eines privaten Internets",
+        "Weltweite eindeutige Adressierung aller Hosts",
+        "Speicherung von Benutzerdaten",
+        "Darstellung von Webanwendungen"
+      ],
+      "correctIndex": 0,
+      "explanation": "RFC 1918 behandelt die Adressallokation für private Internets.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC1918",
+          "quote": "This document describes address allocation for private internets.",
+          "section": "1. Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-08-netzwerk-q8",
+      "question": "Welches Protokoll beschreibt die aktuelle IPv6-Spezifikation?",
+      "options": [
+        "RFC 8200",
+        "RFC 1918",
+        "RFC 9293",
+        "RFC 793"
+      ],
+      "correctIndex": 0,
+      "explanation": "RFC 8200 ist die Standardspezifikation für IPv6.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC8200",
+          "quote": "This document specifies version 6 of the Internet Protocol (IPv6).",
+          "section": "Abstract",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}

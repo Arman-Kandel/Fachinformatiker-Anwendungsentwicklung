@@ -1,0 +1,74 @@
+{
+  "moduleId": "ap1-09-hardware",
+  "exam": "AP1",
+  "title": "Hardware & Arbeitsplatzkomponenten",
+  "difficulty": "mittel",
+  "status": "ready",
+  "tags": [
+    "AP1",
+    "Hardware",
+    "Arbeitsplatz"
+  ],
+  "learningObjectives": [
+    "Den Kundenbedarf für einen IT-Arbeitsplatz ermitteln.",
+    "Passende Hardware- und Softwarekomponenten auswählen und prüfen.",
+    "Beschaffung, Konfiguration und Übergabe nachvollziehbar dokumentieren."
+  ],
+  "dependencies": [
+    "ap1-03-pruefungsrahmen"
+  ],
+  "examRelevance": "hoch",
+  "estimatedMinutes": 18,
+  "sourceRefs": [
+    {
+      "sourceId": "IT-BERUFE-PODCAST-AP1",
+      "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+      "section": "Themenbereich der Prüfung",
+      "type": "educational-guide"
+    }
+  ],
+  "sections": [
+    {
+      "id": "bedarf",
+      "type": "theory",
+      "title": "Bedarf und Komponentenauswahl",
+      "content": "Für einen IT-Arbeitsplatz wird der Kundenbedarf zielgruppengerecht erfasst. Danach werden passende Hardware und Software ausgewählt und deren Beschaffung eingeleitet.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "konfiguration",
+      "type": "theory",
+      "title": "Konfiguration und Prüfung",
+      "content": "Die ausgewählten Komponenten werden konfiguriert und getestet. Dabei sind betriebliche Vorgaben zu Datenschutz, IT-Sicherheit und Qualitätssicherung einzuhalten.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "uebergabe",
+      "type": "summary",
+      "title": "Einweisung und Leistungskontrolle",
+      "content": "Nach der Prüfung werden Kundinnen und Kunden in die Nutzung eingewiesen. Umfang und Ergebnis der Leistung werden kontrolliert und protokolliert.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

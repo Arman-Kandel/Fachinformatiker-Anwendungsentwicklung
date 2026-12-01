@@ -61,6 +61,106 @@
           "type": "educational-guide"
         }
       ]
+    },
+    {
+      "id": "ap1-05-change-q4",
+      "question": "Welcher Begriff steht im Change Management für kontinuierliche Verbesserung?",
+      "options": [
+        "Kaizen",
+        "WIP-Limit",
+        "Amortisation",
+        "Schutzbedarf"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kaizen wird als kontinuierliche Verbesserung eingeordnet.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Change Management",
+          "quote": "Kaizen, Continuous Improvement",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-05-change-q5",
+      "question": "Welche drei Phasen nennt die Quelle für Lewins Veränderungsmodell?",
+      "options": [
+        "Plan, Do, Check",
+        "Unfreeze, Change, Refreeze",
+        "Analyse, Entwurf, Betrieb",
+        "Forming, Storming, Performing"
+      ],
+      "correctIndex": 1,
+      "explanation": "Die Quelle nennt Lewins drei Phasen Unfreeze, Change und Refreeze.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Change Management",
+          "quote": "Change Management (Prozess zur Umsetzung von Veränderungen in Unternehmen) z.B. nach Lewin (Unfreeze, Change, Refreeze)",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-05-change-q6",
+      "question": "Was ist laut Themenquelle ein Ansatz im Umgang mit Veränderungen?",
+      "options": [
+        "Veränderungen ohne Kommunikation einführen",
+        "Rückmeldungen grundsätzlich ausschließen",
+        "Mitarbeitende in den Veränderungsprozess einbeziehen",
+        "Veränderungen ausschließlich technisch betrachten"
+      ],
+      "correctIndex": 2,
+      "explanation": "Die Quelle nennt die Einbeziehung der Mitarbeitenden als Teil des Veränderungsprozesses.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Change Management",
+          "quote": "Einbeziehung der Mitarbeiter in den Veränderungsprozess",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-05-change-q7",
+      "question": "Wie soll die Herangehensweise an Veränderungen laut Themenquelle geprägt sein?",
+      "options": [
+        "Ausschließlich auf Risiken und Sanktionen ausgerichtet",
+        "Ohne Beteiligung der betroffenen Personen",
+        "Nur durch technische Dokumentation",
+        "Motiviert und auf Chancen ausgerichtet"
+      ],
+      "correctIndex": 3,
+      "explanation": "Die Quelle empfiehlt eine motivierte Herangehensweise und die Betonung von Chancen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Change Management",
+          "quote": "Motivierte Herangehensweise und Betonung der Chancen",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-05-change-q8",
+      "question": "Welche Angaben nennt die Quelle für ein Abnahmeprotokoll?",
+      "options": [
+        "Vollständigkeit, Funktionseignung und Schadensfreiheit",
+        "Nur Arbeitszeit und interne Kostenstelle",
+        "Ausschließlich Name und Anschrift des Auftraggebers",
+        "Nur die Zahl der eingesetzten Geräte"
+      ],
+      "correctIndex": 0,
+      "explanation": "Das Abnahmeprotokoll hält unter anderem Vollständigkeit, Funktionseignung und Schadensfreiheit fest.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Leistungserbringung",
+          "quote": "Abnahmeprotokoll mit Angaben zu Vollständigkeit, Funktionseignung und Schadensfreiheit des geprüften Werks erstellen",
+          "type": "educational-guide"
+        }
+      ]
     }
   ]
 }

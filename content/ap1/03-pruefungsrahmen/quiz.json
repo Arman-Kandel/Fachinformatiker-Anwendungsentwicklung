@@ -67,6 +67,106 @@
           "type": "official"
         }
       ]
+    },
+    {
+      "id": "ap1-03-pruefungsrahmen-q4",
+      "question": "Aus welchen Teilen besteht die Abschlussprüfung?",
+      "options": [
+        "Aus Teil 1 und Teil 2",
+        "Aus drei gleichwertigen Teilen",
+        "Nur aus Teil 2",
+        "Aus einem praktischen und zwei mündlichen Teilen"
+      ],
+      "correctIndex": 0,
+      "explanation": "§ 7 Absatz 1 teilt die Abschlussprüfung in Teil 1 und Teil 2.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "section": "§ 7 Absatz 1",
+          "quote": "Die Abschlussprüfung besteht aus den Teilen 1 und 2.",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-03-pruefungsrahmen-q5",
+      "question": "Wer legt den jeweiligen Zeitpunkt der Prüfungsteile fest?",
+      "options": [
+        "Ausschließlich der Ausbildungsbetrieb",
+        "Die zuständige Stelle",
+        "Die Berufsschule",
+        "Der Prüfungsausschuss des Betriebs"
+      ],
+      "correctIndex": 1,
+      "explanation": "Den jeweiligen Zeitpunkt bestimmt laut § 7 Absatz 2 die zuständige Stelle.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "section": "§ 7 Absatz 2",
+          "quote": "Den jeweiligen Zeitpunkt legt die zuständige Stelle fest.",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-03-pruefungsrahmen-q6",
+      "question": "Auf welchen Zeitraum des Ausbildungsrahmenplans bezieht sich Teil 1?",
+      "options": [
+        "Auf die gesamte Ausbildungszeit",
+        "Nur auf das letzte Ausbildungshalbjahr",
+        "Auf die ersten 18 Monate der Ausbildung",
+        "Ausschließlich auf das erste Ausbildungsjahr"
+      ],
+      "correctIndex": 2,
+      "explanation": "§ 8 Nummer 1 nennt die im Ausbildungsrahmenplan für die ersten 18 Monate vorgesehenen Inhalte.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "section": "§ 8 Nummer 1",
+          "quote": "die im Ausbildungsrahmenplan für die ersten 18 Monate genannten Fertigkeiten, Kenntnisse und Fähigkeiten",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-03-pruefungsrahmen-q7",
+      "question": "Wann wird Berufsschulstoff in Teil 1 berücksichtigt?",
+      "options": [
+        "Immer vollständig und unabhängig vom Ausbildungsrahmenplan",
+        "Nur nach schriftlicher Freigabe des Betriebs",
+        "Grundsätzlich gar nicht",
+        "Soweit er den Ausbildungsrahmenplan-Inhalten entspricht"
+      ],
+      "correctIndex": 3,
+      "explanation": "§ 8 Nummer 2 verknüpft den einbezogenen Berufsschulstoff mit den Ausbildungsrahmenplan-Inhalten.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "section": "§ 8 Nummer 2",
+          "quote": "den im Berufsschulunterricht zu vermittelnden Lehrstoff, soweit er den im Ausbildungsrahmenplan genannten Fertigkeiten, Kenntnissen und Fähigkeiten entspricht",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-03-pruefungsrahmen-q8",
+      "question": "Welche Berufsbildpositionen nennt § 8 Nummer 1 für den Prüfungsstoff?",
+      "options": [
+        "Die Positionen nach § 4 Absatz 2 Nummer 1 bis 7",
+        "Alle Positionen des § 4 Absatz 2 ohne Einschränkung",
+        "Ausschließlich Position 8",
+        "Nur die fachrichtungsspezifischen Positionen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Regelung verweist auf Berufsbildpositionen nach § 4 Absatz 2 Nummer 1 bis 7.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "section": "§ 8 Nummer 1",
+          "quote": "die im Ausbildungsrahmenplan für die ersten 18 Monate genannten Fertigkeiten, Kenntnisse und Fähigkeiten der Berufsbildpositionen nach § 4 Absatz 2 Nummer 1 bis 7",
+          "type": "official"
+        }
+      ]
     }
   ]
 }

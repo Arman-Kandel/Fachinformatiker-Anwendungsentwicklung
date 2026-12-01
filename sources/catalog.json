@@ -9,7 +9,10 @@
       "url": "https://www.gesetze-im-internet.de/fiausbv/BJNR025000020.html",
       "retrievedAt": "2026-11-10",
       "reviewedAt": "2026-11-10",
-      "relevance": ["AP1", "AP2-Anwendungsentwicklung"],
+      "relevance": [
+        "AP1",
+        "AP2-Anwendungsentwicklung"
+      ],
       "notes": "Amtliche Verordnung einschließlich Ausbildungsrahmenplan und Abschlussprüfungsregelungen.",
       "evidence": [
         {
@@ -67,7 +70,9 @@
       "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/introduction-to-oracle-database.html",
       "retrievedAt": "2026-11-10",
       "reviewedAt": "2026-11-10",
-      "relevance": ["AP1-Datenmodellierung"],
+      "relevance": [
+        "AP1-Datenmodellierung"
+      ],
       "notes": "Official database concepts documentation; cited for tables, entities, attributes, and row instances.",
       "evidence": [
         {
@@ -93,7 +98,9 @@
       "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
       "retrievedAt": "2026-11-10",
       "reviewedAt": "2026-11-10",
-      "relevance": ["AP1-Datenmodellierung"],
+      "relevance": [
+        "AP1-Datenmodellierung"
+      ],
       "notes": "Microsoft's archived relational database design article; cited for relationships between tables and separating repeating groups.",
       "evidence": [
         {
@@ -115,7 +122,9 @@
       "url": "https://www.postgresql.org/docs/18/tutorial-select.html",
       "retrievedAt": "2026-11-10",
       "reviewedAt": "2026-11-10",
-      "relevance": ["AP1-SQL"],
+      "relevance": [
+        "AP1-SQL"
+      ],
       "notes": "Official PostgreSQL tutorial for SELECT queries, result columns, and WHERE qualifications.",
       "evidence": [
         {
@@ -137,7 +146,9 @@
       "url": "https://www.postgresql.org/docs/18/tutorial-join.html",
       "retrievedAt": "2026-11-10",
       "reviewedAt": "2026-11-10",
-      "relevance": ["AP1-SQL"],
+      "relevance": [
+        "AP1-SQL"
+      ],
       "notes": "Official PostgreSQL tutorial for combining rows through join queries and pairing expressions.",
       "evidence": [
         {
@@ -242,8 +253,159 @@
         {
           "section": "Themencluster > Angebotsvergleich",
           "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis"
+        },
+        {
+          "section": "Themencluster > Projektmanagement",
+          "quote": "Stakeholder: Gruppen oder Personen, die irgendein Interesse am Projekt haben."
+        },
+        {
+          "section": "Themencluster > Change Management",
+          "quote": "Einbeziehung der Mitarbeiter in den Veränderungsprozess"
+        },
+        {
+          "section": "Themencluster > Change Management",
+          "quote": "Motivierte Herangehensweise und Betonung der Chancen"
+        },
+        {
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Zugangs- und Zugriffskontrolle"
+        },
+        {
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Authentifizierung vs. Autorisierung"
+        },
+        {
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Arten und Funktionsweise von Firewalls"
+        },
+        {
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Security by Design, Security by Default"
+        },
+        {
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "quote": "Break-Even-Point ermitteln"
+        },
+        {
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "quote": "Vor-/Nachteile Kauf/Leasing/Miete"
+        },
+        {
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "quote": "Budgetplanung als Teil der Unternehmensplanung"
         }
       ]
-    }
-  ]
+    },
+        {
+          "sourceId": "IETF-RFC9293",
+          "title": "RFC 9293 - Transmission Control Protocol (TCP)",
+          "publisher": "IETF",
+          "type": "official-standard",
+          "status": "approved",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP1-Netzwerktechnik"],
+          "notes": "IETF Standards Track specification for TCP transport behavior.",
+          "evidence": [
+            {"section": "Abstract", "quote": "TCP provides a reliable, in-order, byte-stream service to applications."},
+            {"section": "2.2 Key TCP Concepts", "quote": "TCP uses port numbers to identify application services and to multiplex distinct flows between hosts."},
+            {"section": "2.2 Key TCP Concepts", "quote": "TCP reliability consists of detecting packet losses (via sequence numbers) and errors (via per-segment checksums), as well as correction via retransmission."}
+          ]
+        },
+        {
+          "sourceId": "IETF-RFC1918",
+          "title": "RFC 1918 - Address Allocation for Private Internets",
+          "publisher": "IETF",
+          "type": "official-standard",
+          "status": "approved",
+          "url": "https://datatracker.ietf.org/doc/html/rfc1918",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP1-Netzwerktechnik"],
+          "notes": "IETF Best Current Practice for private address space.",
+          "evidence": [
+            {"section": "1. Introduction", "quote": "This document describes address allocation for private internets."}
+          ]
+        },
+        {
+          "sourceId": "IETF-RFC8200",
+          "title": "RFC 8200 - Internet Protocol, Version 6 (IPv6) Specification",
+          "publisher": "IETF",
+          "type": "official-standard",
+          "status": "approved",
+          "url": "https://datatracker.ietf.org/doc/html/rfc8200",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP1-Netzwerktechnik"],
+          "notes": "IETF Standards Track specification for IPv6.",
+          "evidence": [
+            {"section": "Abstract", "quote": "This document specifies version 6 of the Internet Protocol (IPv6)."}
+          ]
+        },
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "title": "Bürgerliches Gesetzbuch (BGB), Werkvertrag",
+          "publisher": "Bundesministerium der Justiz / Bundesamt für Justiz",
+          "type": "official-regulation",
+          "status": "approved",
+          "url": "https://www.gesetze-im-internet.de/bgb/__631.html",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP1-Vertragsrecht", "AP1-Leistungserbringung"],
+          "notes": "Official BGB provisions for Werkvertrag duties and acceptance.",
+          "evidence": [
+            {"section": "§ 631 Absatz 1", "quote": "Durch den Werkvertrag wird der Unternehmer zur Herstellung des versprochenen Werkes, der Besteller zur Entrichtung der vereinbarten Vergütung verpflichtet."},
+            {"section": "§ 640 Absatz 1", "quote": "Der Besteller ist verpflichtet, das vertragsgemäß hergestellte Werk abzunehmen, sofern nicht nach Beschaffenheit des Werkes die Abnahme ausgeschlossen ist."}
+          ]
+        },
+        {
+          "sourceId": "ISO-9001-2026",
+          "title": "ISO 9001:2026 - Quality management systems - Requirements",
+          "publisher": "International Organization for Standardization",
+          "type": "official-standard",
+          "status": "approved",
+          "url": "https://www.iso.org/standard/9001",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP1-Qualitätssicherung"],
+          "notes": "Official ISO publication page for the current sixth edition.",
+          "evidence": [
+            {"section": "What is ISO 9001?", "quote": "It is a globally recognized standard for quality management."},
+            {"section": "Benefits of ISO 9001", "quote": "The standard ensures that organizations have robust quality control processes in place, leading to increased customer trust and satisfaction."}
+          ]
+        },
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "title": "OWASP Top 10 Proactive Controls",
+          "publisher": "OWASP Foundation",
+          "type": "official-documentation",
+          "status": "approved",
+          "url": "https://top10proactive.owasp.org/",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP1-Softwareentwicklung"],
+          "notes": "OWASP developer-focused application security control overview.",
+          "evidence": [
+            {"section": "About this Project / Aim and Objective", "quote": "The goal of the OWASP Top 10 Proactive Controls project is to raise awareness about application security by describing the most important areas of concern that software developers must be aware of."},
+            {"section": "How to Use this Document", "quote": "These controls should be used consistently and thoroughly throughout all applications."}
+          ]
+        },
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "title": "Active Directory Domain Services overview",
+          "publisher": "Microsoft Learn",
+          "type": "official-documentation",
+          "status": "approved",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP1-Software-Betriebssysteme"],
+          "notes": "Official Microsoft overview of directory services and network administration.",
+          "evidence": [
+            {"section": "Introduction", "quote": "A directory is a hierarchical structure that stores information about objects on a network."},
+            {"section": "Introduction", "quote": "A directory service, such as Active Directory Domain Services (AD DS), provides the methods for storing directory data and making this data available to network users and administrators."}
+          ]
+        }
+      ]
 }

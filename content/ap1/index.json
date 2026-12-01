@@ -9,10 +9,10 @@
       "estimatedMinutes": 20,
       "sourceRefs": [
         {
-          "sourceId": "FIAUSBV",
-          "quote": "Datenmodelle und Strukturen aus fachlichen Anforderungen ableiten",
-          "section": "Anlage, Berufsbildposition 4 Buchstabe a",
-          "type": "official"
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
         }
       ]
     },
@@ -20,14 +20,14 @@
       "moduleId": "ap1-02-sql",
       "title": "SQL-Grundlagen",
       "difficulty": "mittel",
-      "examRelevance": "hoch",
+      "examRelevance": "mittel",
       "estimatedMinutes": 18,
       "sourceRefs": [
         {
-          "sourceId": "FIAUSBV",
-          "quote": "Datenbankmodelle unterscheiden, Daten organisieren und speichern sowie Abfragen erstellen",
-          "section": "Anlage, Berufsbildposition 4 Buchstabe e",
-          "type": "official"
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
         }
       ]
     },
@@ -39,10 +39,10 @@
       "estimatedMinutes": 10,
       "sourceRefs": [
         {
-          "sourceId": "FIAUSBV",
-          "quote": "die im Ausbildungsrahmenplan für die ersten 18 Monate genannten Fertigkeiten, Kenntnisse und Fähigkeiten der Berufsbildpositionen nach § 4 Absatz 2 Nummer 1 bis 7",
-          "section": "§ 8 Nummer 1",
-          "type": "official"
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
         }
       ]
     },
@@ -65,7 +65,7 @@
       "moduleId": "ap1-05-change-und-arbeitsplatz",
       "title": "Change Management & IT-Arbeitsplatz",
       "difficulty": "mittel",
-      "examRelevance": "hoch",
+      "examRelevance": "mittel",
       "estimatedMinutes": 15,
       "sourceRefs": [
         {
@@ -103,6 +103,141 @@
           "quote": "TCO (Total Cost of Ownership) erläutern",
           "section": "Themencluster > Wirtschaftlichkeit",
           "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-08-netzwerk",
+      "title": "Netzwerkgrundlagen",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP provides a reliable, in-order, byte-stream service to applications.",
+          "section": "Abstract",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-09-hardware",
+      "title": "Hardware & Arbeitsplatzkomponenten",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-10-software-betriebssysteme",
+      "title": "Software & Betriebssysteme",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory is a hierarchical structure that stores information about objects on a network.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-11-datenschutz",
+      "title": "Datenschutz & Datenschutzpraxis",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-12-kundenberatung",
+      "title": "Kundenberatung & Kommunikation",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-13-vertraege-leistung",
+      "title": "Verträge & Leistungserbringung",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Durch den Werkvertrag wird der Unternehmer zur Herstellung des versprochenen Werkes, der Besteller zur Entrichtung der vereinbarten Vergütung verpflichtet.",
+          "section": "§ 631 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-14-qualitaetssicherung",
+      "title": "Qualitätssicherung & Qualitätsmanagement",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "ISO-9001-2026",
+          "quote": "The standard ensures that organizations have robust quality control processes in place, leading to increased customer trust and satisfaction.",
+          "section": "Benefits of ISO 9001",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-15-marketing-angebote",
+      "title": "Marketing & Angebotsvergleich",
+      "difficulty": "mittel",
+      "examRelevance": "mittel",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "section": "Themencluster > Angebotsvergleich",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "moduleId": "ap1-16-softwareentwicklung",
+      "title": "Softwareentwicklung",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 18,
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "The goal of the OWASP Top 10 Proactive Controls project is to raise awareness about application security by describing the most important areas of concern that software developers must be aware of.",
+          "section": "About this Project / Aim and Objective",
+          "type": "official"
         }
       ]
     }

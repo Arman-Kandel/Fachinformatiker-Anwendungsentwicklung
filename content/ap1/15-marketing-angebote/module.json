@@ -1,0 +1,76 @@
+{
+  "moduleId": "ap1-15-marketing-angebote",
+  "exam": "AP1",
+  "title": "Marketing & Angebotsvergleich",
+  "difficulty": "mittel",
+  "status": "ready",
+  "tags": [
+    "AP1",
+    "Marketing",
+    "Kalkulation",
+    "Angebot"
+  ],
+  "learningObjectives": [
+    "Preiskomponenten der Handelskalkulation zuordnen.",
+    "Angebote auf Kosten und Kundennutzen vergleichen.",
+    "Zielgruppenanforderungen bei der Produkt- und Angebotsauswahl berücksichtigen."
+  ],
+  "dependencies": [
+    "ap1-03-pruefungsrahmen",
+    "ap1-07-wirtschaftlichkeit"
+  ],
+  "examRelevance": "mittel",
+  "estimatedMinutes": 18,
+  "sourceRefs": [
+    {
+      "sourceId": "IT-BERUFE-PODCAST-AP1",
+      "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+      "section": "Themencluster > Angebotsvergleich",
+      "type": "educational-guide"
+    }
+  ],
+  "sections": [
+    {
+      "id": "kalkulation",
+      "type": "theory",
+      "title": "Handelskalkulation",
+      "content": "Die Angebotsbewertung kann Listen-, Ziel- und Bareinkaufspreis, Bezugspreis, Selbstkosten sowie Verkaufsstufen berücksichtigen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "section": "Themencluster > Angebotsvergleich",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "deckungsbeitrag",
+      "type": "theory",
+      "title": "Wirtschaftlicher Vergleich",
+      "content": "Der Deckungsbeitrag wird vereinfacht als Stückpreis abzüglich variabler Stückkosten betrachtet. So werden Angebotserträge auf ihre variablen Kosten bezogen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Deckungsbeitrag: Stückpreis – variable Stückkosten",
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "zielgruppe",
+      "type": "summary",
+      "title": "Zielgruppenorientierung",
+      "content": "Marketing- und Angebotsentscheidungen orientieren sich an den tatsächlichen Kundenanforderungen. Der Bedarf wird zielgruppengerecht ermittelt, bevor passende Lösungen angeboten werden.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "quizId": "ap1-14-qualitaetssicherung-quiz",
+  "title": "Qualitätssicherung & Qualitätsmanagement - Quiz",
+  "questions": [
+    {
+      "id": "ap1-14-qualitaetssicherung-q1",
+      "question": "Wofür steht ISO 9001?",
+      "options": [
+        "Für ein Qualitätsmanagementsystem",
+        "Für einen Netzwerkstandard",
+        "Für ein Betriebssystem",
+        "Für ein Datenschutzregister"
+      ],
+      "correctIndex": 0,
+      "explanation": "ISO 9001 ist ein Qualitätsmanagementstandard.",
+      "sourceRefs": [
+        {
+          "sourceId": "ISO-9001-2026",
+          "quote": "It is a globally recognized standard for quality management.",
+          "section": "What is ISO 9001?",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-14-qualitaetssicherung-q2",
+      "question": "Welche Wirkung sollen robuste Qualitätskontrollen haben?",
+      "options": [
+        "Kundenvertrauen und Kundenzufriedenheit unterstützen",
+        "Alle Prozesse zentral beseitigen",
+        "Nur Werbeausgaben reduzieren",
+        "Zertifikate ersetzen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Qualitätskontrollen unterstützen Vertrauen und Zufriedenheit.",
+      "sourceRefs": [
+        {
+          "sourceId": "ISO-9001-2026",
+          "quote": "The standard ensures that organizations have robust quality control processes in place, leading to increased customer trust and satisfaction.",
+          "section": "Benefits of ISO 9001",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-14-qualitaetssicherung-q3",
+      "question": "Welcher Prüfungspflichtbereich gehört zur Arbeitsplatzprüfung?",
+      "options": [
+        "Datenschutz, IT-Sicherheit und Qualitätssicherung",
+        "Nur Einkaufspreis",
+        "Nur Mitarbeiteranzahl",
+        "Nur Werbefläche"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Ausbildungsverordnung nennt diese Vorgaben für die Arbeitsplatzprüfung.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-14-qualitaetssicherung-q4",
+      "question": "Was ist ein Ziel der Qualitätskontrolle?",
+      "options": [
+        "Zuverlässige Prozesse und Ergebnisse sichern",
+        "Prozesse zufällig gestalten",
+        "Nur Dokumentation vermeiden",
+        "Qualität erst nach Reklamation prüfen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Robuste Qualitätskontrollen sichern verlässliche Leistungen.",
+      "sourceRefs": [
+        {
+          "sourceId": "ISO-9001-2026",
+          "quote": "The standard ensures that organizations have robust quality control processes in place, leading to increased customer trust and satisfaction.",
+          "section": "Benefits of ISO 9001",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-14-qualitaetssicherung-q5",
+      "question": "Welche Prüfung wird vor der Übergabe empfohlen?",
+      "options": [
+        "Funktionstest unter Beachtung der Vorgaben",
+        "Nur eine Optikprüfung",
+        "Nur ein Preisvergleich",
+        "Nur eine Marketinganalyse"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der IT-Arbeitsplatz wird konfiguriert und getestet.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-14-qualitaetssicherung-q6",
+      "question": "Was unterstützt eine Qualitätsbewertung?",
+      "options": [
+        "Nachvollziehbare Kriterien und dokumentierte Prüfungen",
+        "Nur subjektive Eindrücke",
+        "Nur Werbebotschaften",
+        "Nur das Enddatum"
+      ],
+      "correctIndex": 0,
+      "explanation": "Robuste Qualitätskontrollen liefern prüfbare Nachweise.",
+      "sourceRefs": [
+        {
+          "sourceId": "ISO-9001-2026",
+          "quote": "The standard ensures that organizations have robust quality control processes in place, leading to increased customer trust and satisfaction.",
+          "section": "Benefits of ISO 9001",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-14-qualitaetssicherung-q7",
+      "question": "Was gehört zur Qualitätssicherung bei der Leistungserbringung?",
+      "options": [
+        "Kontrolle und Protokollierung der Leistung",
+        "Nur Rechnungsstellung",
+        "Nur Kundenakquise",
+        "Nur Werbefinanzierung"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Leistung wird kontrolliert und protokolliert.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-14-qualitaetssicherung-q8",
+      "question": "Welche Aussage passt zur aktuellen ISO 9001-Ausgabe?",
+      "options": [
+        "Sie ist die sechste und aktuelle Qualitätssystem-Ausgabe",
+        "Sie ist ein reiner Netzwerkroutingstandard",
+        "Sie ersetzt das BGB",
+        "Sie ist ein SQL-Tutorial"
+      ],
+      "correctIndex": 0,
+      "explanation": "ISO 9001:2026 ist laut ISO-Publikation die aktuelle sechste Ausgabe.",
+      "sourceRefs": [
+        {
+          "sourceId": "ISO-9001-2026",
+          "quote": "It is a globally recognized standard for quality management.",
+          "section": "What is ISO 9001?",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}

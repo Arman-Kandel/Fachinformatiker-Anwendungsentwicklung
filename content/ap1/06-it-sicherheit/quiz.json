@@ -61,6 +61,106 @@
           "type": "educational-guide"
         }
       ]
+    },
+    {
+      "id": "ap1-06-sec-q4",
+      "question": "Was beschreibt das Generationenprinzip bei Backups?",
+      "options": [
+        "Eine Sicherungsfolge nach Großvater-, Vater- und Sohn-Generationen",
+        "Eine Verschlüsselung mit drei Schlüsseln",
+        "Die Einteilung von Schutzbedarf in drei Klassen",
+        "Ein Verfahren zur Vergabe von Netzwerkports"
+      ],
+      "correctIndex": 0,
+      "explanation": "Das Generationenprinzip wird auch als Großvater-Vater-Sohn-Prinzip bezeichnet.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Generationenprinzip bzw. Großvater/Vater/Sohn",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-06-sec-q5",
+      "question": "Welche Maßnahme nennt die Quelle für den Schutz von IT-Systemen?",
+      "options": [
+        "Automatische Erhöhung aller Benutzerrechte",
+        "Zugangs- und Zugriffskontrolle",
+        "Verzicht auf Authentifizierung",
+        "Gemeinsame Nutzung eines Administratorkontos"
+      ],
+      "correctIndex": 1,
+      "explanation": "Die Quelle führt Zugangs- und Zugriffskontrolle als Sicherheitsmaßnahme auf.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Zugangs- und Zugriffskontrolle",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-06-sec-q6",
+      "question": "Was wird im Themencluster gegenübergestellt?",
+      "options": [
+        "Komprimierung und Serialisierung",
+        "Kompilierung und Interpretation",
+        "Authentifizierung und Autorisierung",
+        "Routing und Switching"
+      ],
+      "correctIndex": 2,
+      "explanation": "Authentifizierung und Autorisierung sind zwei getrennt zu betrachtende Grundbegriffe.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Authentifizierung vs. Autorisierung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-06-sec-q7",
+      "question": "Welche Komponente wird als Schutzmaßnahme im Netzwerk behandelt?",
+      "options": [
+        "Ein Tabellenindex",
+        "Ein Compiler",
+        "Ein Barcode",
+        "Eine Firewall"
+      ],
+      "correctIndex": 3,
+      "explanation": "Der Themencluster behandelt Arten und Funktionsweise von Firewalls.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Arten und Funktionsweise von Firewalls",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-06-sec-q8",
+      "question": "Welches Gestaltungsprinzip für Sicherheit nennt die Quelle?",
+      "options": [
+        "Security by Design und Security by Default",
+        "Security only after deployment",
+        "Default access for every user",
+        "Security by obscurity als einziges Prinzip"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Quelle nennt Security by Design und Security by Default.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > IT-Sicherheit",
+          "quote": "Security by Design, Security by Default",
+          "type": "educational-guide"
+        }
+      ]
     }
   ]
 }

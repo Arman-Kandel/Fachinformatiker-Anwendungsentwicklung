@@ -61,6 +61,106 @@
           "type": "educational-guide"
         }
       ]
+    },
+    {
+      "id": "ap1-04-pm-q4",
+      "question": "Welche Zielgrößen bilden das Magische Dreieck?",
+      "options": [
+        "Qualität, Kosten und Zeit",
+        "Personal, Risiko und Umsatz",
+        "Umfang, Marketing und Beschaffung",
+        "Analyse, Entwurf und Betrieb"
+      ],
+      "correctIndex": 0,
+      "explanation": "Das Magische Dreieck bündelt Qualität, Kosten und Zeit.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Projektmanagement",
+          "quote": "Magisches Dreieck: Qualität, Kosten, Zeit",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-04-pm-q5",
+      "question": "Wofür steht das „M“ in SMARTen Zielen?",
+      "options": [
+        "Motivierend",
+        "Messbar",
+        "Methodisch",
+        "Modular"
+      ],
+      "correctIndex": 1,
+      "explanation": "SMARTe Ziele sollen unter anderem messbar sein.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Projektmanagement",
+          "quote": "SMARTe Ziele: spezifisch, messbar, attraktiv, realistisch, terminiert",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-04-pm-q6",
+      "question": "Welche Eigenschaft beschreibt ein Projekt laut Themenquelle?",
+      "options": [
+        "Es wiederholt sich ohne festgelegtes Ende",
+        "Es hat keine Risiken oder Komplexität",
+        "Es ist zeitlich befristet und relativ innovativ",
+        "Es wird ohne Projektmanagement durchgeführt"
+      ],
+      "correctIndex": 2,
+      "explanation": "Die Quelle beschreibt Projekte unter anderem als zeitlich befristet und relativ innovativ.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Projektmanagement",
+          "quote": "Merkmale eines Projekts: zeitlich befristet, relativ innovativ, risikobehaftet, erhebliche Komplexität, erfordert ein Projektmanagement",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-04-pm-q7",
+      "question": "Welche Maßnahme begrenzt die gleichzeitig begonnene Arbeit in Kanban?",
+      "options": [
+        "Ein fester Wasserfall-Meilenstein",
+        "Eine zusätzliche Projektphase",
+        "Ein Lastenheft",
+        "Ein WIP-Limit"
+      ],
+      "correctIndex": 3,
+      "explanation": "Kanban verwendet WIP-Limits für „work in progress“.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Methoden und Modelle",
+          "quote": "Kanban-Board: WIP-Limit (work in progress), Pull statt Push, Spalten entsprechen Prozessschritten",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-04-pm-q8",
+      "question": "Wie werden Stakeholder im Projektmanagement-Themencluster beschrieben?",
+      "options": [
+        "Als Gruppen oder Personen mit Interesse am Projekt",
+        "Als ausschließlich interne Projektmitarbeitende",
+        "Als technische Anforderungen ohne Bezug zu Personen",
+        "Als abgeschlossene Projektphasen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Themencluster bezeichnet Interessengruppen und interessierte Personen als Stakeholder.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Projektmanagement",
+          "quote": "Stakeholder: Gruppen oder Personen, die irgendein Interesse am Projekt haben.",
+          "type": "educational-guide"
+        }
+      ]
     }
   ]
 }

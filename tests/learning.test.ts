@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getApprovedSourceUrl, getModuleById, getModuleCatalog, getModuleIndex, getQuizByModuleId } from '../src/app/content-loader/content-loader';
 import { loadAppState, normalizeAppState, parseAppStateExport, saveAppState, serializeAppState } from '../src/app/storage/local-store';
 import { escapeHtml } from '../src/lib/html';
-import { answerExamQuestion, buildExamDeck, buildModuleOverview, buildModuleProgress, buildReviewQueue, buildStudyAgenda, computeAccuracy, expireExamSession, getExamRemainingSeconds, getExamResult, getMasteryLevel, getQuestionAnswerKey, startExamSession, updateModuleProgressForAnswer, validateModule } from '../src/lib/learning';
+import { answerExamQuestion, buildExamDeck, buildModuleOverview, buildModuleProgress, buildReviewQueue, buildStudyAgenda, computeAccuracy, expireExamSession, getExamRemainingSeconds, getExamResult, getMasteryLevel, getQuestionAnswerKey, reconcileModuleProgress, startExamSession, updateModuleProgressForAnswer, validateModule } from '../src/lib/learning';
 import type { AppState, Module } from '../src/types';
 import sourceCatalog from '../sources/catalog.json';
 
@@ -58,12 +58,20 @@ describe('learning logic', () => {
     expect(getModuleCatalog()).toContain(module);
     expect(getModuleIndex().some((entry) => entry.moduleId === 'ap1-03-pruefungsrahmen')).toBe(true);
     expect(module).toBeDefined();
-    expect(quiz?.questions).toHaveLength(3);
+    expect(quiz?.questions).toHaveLength(8);
     if (!module || !quiz) return;
 
     expect(validateModule(module)).toEqual([]);
     expect(module.sourceRefs.every((ref) => ref.sourceId === 'FIAUSBV' && ref.quote.length > 0)).toBe(true);
     expect(quiz.questions.every((question) => question.sourceRefs.some((ref) => ref.sourceId === 'FIAUSBV' && ref.quote.length > 0))).toBe(true);
+  });
+
+  it('provides at least eight source-backed questions per AP1 module with unique ids', () => {
+    for (const module of getModuleCatalog()) {
+      const quiz = getQuizByModuleId(module.moduleId);
+      expect(quiz?.questions.length).toBeGreaterThanOrEqual(8);
+      expect(new Set(quiz?.questions.map((question) => question.id)).size).toBe(quiz?.questions.length);
+    }
   });
 
   it('uses only approved source excerpts for module and quiz claims', () => {
@@ -101,6 +109,22 @@ describe('learning logic', () => {
     expect(progress.correct).toBe(1);
     expect(progress.total).toBe(3);
     expect(progress.status).toBe('in-progress');
+  });
+
+  it('preserves completed answers while recalculating progress for an expanded quiz', () => {
+    const expanded = reconcileModuleProgress(
+      buildModuleProgress('module-one', 3, 3, 2, '2026-11-10T12:00:00.000Z'),
+      8,
+    );
+
+    expect(expanded).toEqual({
+      moduleId: 'module-one',
+      seen: 3,
+      correct: 2,
+      total: 8,
+      lastPracticedAt: '2026-11-10T12:00:00.000Z',
+      status: 'in-progress',
+    });
   });
 
   it('creates a review queue for wrong answers', () => {
@@ -167,6 +191,20 @@ describe('learning logic', () => {
     );
 
     expect(examDeck).toEqual(['q3', 'q1']);
+  });
+
+  it('includes every available question in an exam deck unless a limit is supplied', () => {
+    const questions = Array.from({ length: 10 }, (_, index) => ({
+      id: `q${index + 1}`,
+      correctIndex: 0,
+      question: `Q${index + 1}`,
+      options: ['a', 'b'],
+      explanation: '',
+      sourceRefs: [],
+    }));
+
+    expect(buildExamDeck(questions, [])).toHaveLength(10);
+    expect(buildExamDeck(questions, [], 4)).toHaveLength(4);
   });
 
   it('runs a timed exam session and calculates its final result', () => {

@@ -1,0 +1,75 @@
+{
+  "moduleId": "ap1-13-vertraege-leistung",
+  "exam": "AP1",
+  "title": "Verträge & Leistungserbringung",
+  "difficulty": "mittel",
+  "status": "ready",
+  "tags": [
+    "AP1",
+    "Werkvertrag",
+    "Abnahme",
+    "Leistungserbringung"
+  ],
+  "learningObjectives": [
+    "Pflichten aus einem Werkvertrag zuordnen.",
+    "Die Abnahme eines vertragsgemäß hergestellten Werkes erklären.",
+    "Abnahmeergebnisse mit Vollständigkeit, Funktionstauglichkeit und Schadensfreiheit dokumentieren."
+  ],
+  "dependencies": [
+    "ap1-03-pruefungsrahmen"
+  ],
+  "examRelevance": "hoch",
+  "estimatedMinutes": 18,
+  "sourceRefs": [
+    {
+      "sourceId": "BGB-WERKVERTRAG",
+      "quote": "Durch den Werkvertrag wird der Unternehmer zur Herstellung des versprochenen Werkes, der Besteller zur Entrichtung der vereinbarten Vergütung verpflichtet.",
+      "section": "§ 631 Absatz 1",
+      "type": "official"
+    }
+  ],
+  "sections": [
+    {
+      "id": "werkvertrag",
+      "type": "theory",
+      "title": "Pflichten aus dem Werkvertrag",
+      "content": "Beim Werkvertrag verpflichtet sich der Unternehmer zur Herstellung des versprochenen Werkes. Der Besteller verpflichtet sich zur Entrichtung der vereinbarten Vergütung.",
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Durch den Werkvertrag wird der Unternehmer zur Herstellung des versprochenen Werkes, der Besteller zur Entrichtung der vereinbarten Vergütung verpflichtet.",
+          "section": "§ 631 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "abnahme",
+      "type": "theory",
+      "title": "Abnahme des Werkes",
+      "content": "Der Besteller nimmt ein vertragsgemäß hergestelltes Werk ab, sofern die Abnahme nach seiner Beschaffenheit nicht ausgeschlossen ist.",
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Der Besteller ist verpflichtet, das vertragsgemäß hergestellte Werk abzunehmen, sofern nicht nach Beschaffenheit des Werkes die Abnahme ausgeschlossen ist.",
+          "section": "§ 640 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "protokoll",
+      "type": "summary",
+      "title": "Abnahmeprotokoll",
+      "content": "In der Abnahme werden Vollständigkeit, Funktionstauglichkeit und Schadensfreiheit des geprüften Werks festgehalten.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Abnahmeprotokoll mit Angaben zu Vollständigkeit, Funktionseignung und Schadensfreiheit des geprüften Werks erstellen",
+          "section": "Themencluster > Leistungserbringung",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

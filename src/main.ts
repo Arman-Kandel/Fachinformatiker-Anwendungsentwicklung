@@ -19,18 +19,20 @@ import {
   getMasteryLevel,
   getQuestionAnswerKey,
   getQuestionById,
+  reconcileModuleProgress,
   startExamSession,
   updateModuleProgressForAnswer,
   validateModule,
 } from './lib/learning';
-import type { AppState, ExamSession, Module, ModuleOverview, ModuleProgress, Question, StudyAgendaItem } from './types';
+import type { AppState, ExamSession, Module, ModuleOverview, ModuleProgress, ModuleSummary, Question, StudyAgendaItem } from './types';
 
 const STORAGE_KEY = 'ihk-lernplattform-state-v1';
-const EXAM_QUESTION_LIMIT = 3;
-const EXAM_DURATION_SECONDS = 5 * 60;
+const EXAM_SECONDS_PER_QUESTION = 90;
+const MIN_EXAM_DURATION_SECONDS = 5 * 60;
+const MAX_EXAM_DURATION_SECONDS = 20 * 60;
 const MAX_STATE_IMPORT_BYTES = 1_000_000;
 const moduleCatalog = getModuleCatalog();
-const moduleIndex = getModuleIndex();
+const moduleIndex: ModuleSummary[] = getModuleIndex();
 const firstModule = moduleCatalog[0];
 
 const defaultState: AppState = {
@@ -55,6 +57,7 @@ let activeView: 'dashboard' | 'settings' = 'dashboard';
 let activeSidebarTab: 'modules' | 'agenda' = 'modules';
 let activeStageTab: 'quiz' | 'theory' | 'sources' = 'quiz';
 let activeSortMode: 'relevanz' | 'schwierigkeit' | 'fortschritt' | 'alphabetisch' = 'relevanz';
+let activeModuleFilter: 'alle' | 'hoch' | 'offen' = 'alle';
 let streak = 0;
 let xp = Number(localStorage.getItem('ihk-xp') || 0);
 
@@ -76,14 +79,26 @@ function showToast(msg: string): void {
 }
 
 function ensureModuleState(moduleId: string): void {
+  getModuleProgress(moduleId);
+}
+
+function getModuleProgress(moduleId: string): ModuleProgress {
   const module = getModuleById(moduleId);
   const quiz = getQuizByModuleId(moduleId);
-
-  if (!module || !quiz) return;
-
-  if (!state.moduleProgress[moduleId]) {
-    state.moduleProgress[moduleId] = buildModuleProgress(moduleId, quiz.questions.length, 0, 0, new Date().toISOString());
+  if (!module || !quiz) {
+    throw new Error(`Modulinhalte fehlen für ${moduleId}`);
   }
+
+  const existing = state.moduleProgress[moduleId];
+  if (!existing) {
+    const initialProgress = buildModuleProgress(moduleId, quiz.questions.length, 0, 0, new Date().toISOString());
+    state.moduleProgress[moduleId] = initialProgress;
+    return initialProgress;
+  }
+
+  const progress = reconcileModuleProgress(existing, quiz.questions.length);
+  state.moduleProgress[moduleId] = progress;
+  return progress;
 }
 
 function getSelectedModule(): Module {
@@ -104,17 +119,7 @@ function getCurrentQuiz() {
 
 function getCurrentProgress(): ModuleProgress {
   const selectedModule = getSelectedModule();
-  const currentQuiz = getCurrentQuiz();
-  const progress = state.moduleProgress[selectedModule.moduleId] ?? buildModuleProgress(
-    selectedModule.moduleId,
-    currentQuiz.questions.length,
-    0,
-    0,
-    new Date().toISOString(),
-  );
-
-  state.moduleProgress[selectedModule.moduleId] = progress;
-  return progress;
+  return getModuleProgress(selectedModule.moduleId);
 }
 
 function getCurrentReviewQueue(): string[] {
@@ -136,6 +141,7 @@ function getStudyAgenda(): StudyAgendaItem[] {
 
   for (const module of moduleCatalog) {
     const questions = getQuizByModuleId(module.moduleId)?.questions ?? [];
+    getModuleProgress(module.moduleId);
     questionIdsByModule[module.moduleId] = questions.map((question) => question.id);
     reviewQueues[module.moduleId] = [...new Set([
       ...buildReviewQueue(questions, state.answeredQuestions, module.moduleId),
@@ -201,7 +207,7 @@ function renderSourceRefs(sourceRefs: Array<{ sourceId: string; quote: string; s
     .join('');
 }
 
-function renderModuleCard(item: (typeof moduleIndex)[number]): string {
+function renderModuleCard(item: ModuleSummary): string {
   const active = item.moduleId === state.selectedModuleId;
   const sourceModule = getModuleById(item.moduleId);
   const overview = buildModuleOverview(moduleCatalog, state.moduleProgress).find((entry) => entry.moduleId === item.moduleId) ?? {
@@ -218,7 +224,11 @@ function renderModuleCard(item: (typeof moduleIndex)[number]): string {
     <button class="module-card ${active ? 'active' : ''}" type="button" data-module-id="${escapeHtml(item.moduleId)}">
       <div class="module-topline">
         <span class="module-tag">${escapeHtml(item.difficulty)}</span>
-        <span>${escapeHtml(item.estimatedMinutes)} min</span>
+        <span class="module-time">${escapeHtml(item.estimatedMinutes)} min</span>
+        <span class="module-relevance relevance-${item.examRelevance}">
+          <span class="relevance-dot" aria-hidden="true"></span>
+          ${escapeHtml(item.examRelevance)}
+        </span>
       </div>
       <strong>${escapeHtml(item.title)}</strong>
       <small>${escapeHtml(overview.mastery.toUpperCase())} · ${escapeHtml(overview.percent)}%</small>
@@ -227,6 +237,37 @@ function renderModuleCard(item: (typeof moduleIndex)[number]): string {
       </div>
     </button>
   `;
+}
+
+function getSortedModuleIndex(): ModuleSummary[] {
+  const filtered = moduleIndex.filter((item) => {
+    if (activeModuleFilter === 'hoch') return item.examRelevance === 'hoch';
+    if (activeModuleFilter === 'offen') return getModuleProgress(item.moduleId).status !== 'completed';
+    return true;
+  });
+  const relevanceOrder = { hoch: 0, mittel: 1, niedrig: 2 };
+  const difficultyOrder: Record<string, number> = { schwer: 0, mittel: 1, leicht: 2 };
+
+  return filtered.sort((left, right) => {
+    if (activeSortMode === 'relevanz') {
+      return relevanceOrder[left.examRelevance] - relevanceOrder[right.examRelevance]
+        || left.title.localeCompare(right.title, 'de');
+    }
+    if (activeSortMode === 'schwierigkeit') {
+      return (difficultyOrder[left.difficulty] ?? Number.MAX_SAFE_INTEGER)
+        - (difficultyOrder[right.difficulty] ?? Number.MAX_SAFE_INTEGER)
+        || left.title.localeCompare(right.title, 'de');
+    }
+    if (activeSortMode === 'fortschritt') {
+      const leftProgress = getModuleProgress(left.moduleId);
+      const rightProgress = getModuleProgress(right.moduleId);
+      const leftPercent = leftProgress.total > 0 ? leftProgress.seen / leftProgress.total : 0;
+      const rightPercent = rightProgress.total > 0 ? rightProgress.seen / rightProgress.total : 0;
+      const progressDifference = leftPercent - rightPercent;
+      return progressDifference || left.title.localeCompare(right.title, 'de');
+    }
+    return left.title.localeCompare(right.title, 'de');
+  });
 }
 
 function renderQuestion(question: Question): string {
@@ -479,9 +520,11 @@ function render(): void {
   const currentQuiz = getCurrentQuiz();
   const currentSection = getCurrentSection();
   const validationErrors = validateModule(selectedModule);
+  moduleCatalog.forEach((module) => getModuleProgress(module.moduleId));
   const progress = getCurrentProgress();
   const reviewQueue = getCurrentReviewQueue();
   const studyAgenda = getStudyAgenda();
+  const sortedModuleIndex = getSortedModuleIndex();
   const currentQuestion = getQuestionById(currentQuiz.questions, state.currentQuestionId);
   const mastery = getMasteryLevel(progress);
   ensureModuleState(selectedModule.moduleId);
@@ -517,7 +560,7 @@ function render(): void {
             <button class="primary" type="button" data-action="close-settings">← Dashboard</button>
           ` : `
             <button class="primary" type="button" data-action="quick-test" title="Schnelle Trainingsfrage">🚀 Schnelltest</button>
-            <button type="button" data-action="exam-mode" title="5-Minuten Prüfungssimulation">⏱️ Prüfung</button>
+            <button type="button" data-action="exam-mode" title="Prüfungssimulation mit 90 Sekunden pro Frage">⏱️ Prüfung</button>
             <button type="button" data-action="export-state" title="Lernstand als JSON sichern">💾</button>
             <button type="button" data-action="import-state" title="Lernstand aus JSON wiederherstellen">📂</button>
             <button class="icon-btn" type="button" data-action="toggle-sound" title="${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummstellen'}">
@@ -605,9 +648,31 @@ function render(): void {
               </button>
             </nav>
 
+            ${activeSidebarTab === 'modules' ? `
+              <div class="sidebar-controls">
+                <label>
+                  <span>Sortieren</span>
+                  <select data-sort-mode aria-label="Module sortieren">
+                    <option value="relevanz" ${activeSortMode === 'relevanz' ? 'selected' : ''}>Prüfungsrelevanz</option>
+                    <option value="schwierigkeit" ${activeSortMode === 'schwierigkeit' ? 'selected' : ''}>Schwierigkeit</option>
+                    <option value="fortschritt" ${activeSortMode === 'fortschritt' ? 'selected' : ''}>Fortschritt</option>
+                    <option value="alphabetisch" ${activeSortMode === 'alphabetisch' ? 'selected' : ''}>Alphabetisch</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Filter</span>
+                  <select data-module-filter aria-label="Module filtern">
+                    <option value="alle" ${activeModuleFilter === 'alle' ? 'selected' : ''}>Alle</option>
+                    <option value="hoch" ${activeModuleFilter === 'hoch' ? 'selected' : ''}>Hohe Relevanz</option>
+                    <option value="offen" ${activeModuleFilter === 'offen' ? 'selected' : ''}>Nicht abgeschlossen</option>
+                  </select>
+                </label>
+              </div>
+            ` : ''}
+
             <div class="sidebar-scrollable">
               ${activeSidebarTab === 'modules' ? `
-                ${moduleIndex.map(renderModuleCard).join('')}
+                ${sortedModuleIndex.map(renderModuleCard).join('')}
               ` : `
                 ${studyAgenda.length > 0 ? studyAgenda.map((item, index) => `
                   <button class="agenda-item" type="button" data-agenda-module="${escapeHtml(item.moduleId)}" data-agenda-question="${escapeHtml(item.questionId)}">
@@ -727,6 +792,29 @@ function render(): void {
         render();
       }
     });
+  });
+
+  app.querySelector<HTMLSelectElement>('[data-sort-mode]')?.addEventListener('change', (event) => {
+    const select = event.currentTarget;
+    if (!(select instanceof HTMLSelectElement)) return;
+    if (
+      select.value === 'relevanz'
+      || select.value === 'schwierigkeit'
+      || select.value === 'fortschritt'
+      || select.value === 'alphabetisch'
+    ) {
+      activeSortMode = select.value;
+      render();
+    }
+  });
+
+  app.querySelector<HTMLSelectElement>('[data-module-filter]')?.addEventListener('change', (event) => {
+    const select = event.currentTarget;
+    if (!(select instanceof HTMLSelectElement)) return;
+    if (select.value === 'alle' || select.value === 'hoch' || select.value === 'offen') {
+      activeModuleFilter = select.value;
+      render();
+    }
   });
 
   document.querySelectorAll('[data-stage-tab]').forEach((btn) => {
@@ -965,8 +1053,12 @@ function render(): void {
       }
 
       if (action === 'exam-mode') {
-        const examDeck = buildExamDeck(currentQuiz.questions, reviewQueue, EXAM_QUESTION_LIMIT);
-        state.examSession = startExamSession(selectedModule.moduleId, examDeck, Date.now(), EXAM_DURATION_SECONDS);
+        const examDeck = buildExamDeck(currentQuiz.questions, reviewQueue);
+        const durationSeconds = Math.min(
+          MAX_EXAM_DURATION_SECONDS,
+          Math.max(MIN_EXAM_DURATION_SECONDS, examDeck.length * EXAM_SECONDS_PER_QUESTION),
+        );
+        state.examSession = startExamSession(selectedModule.moduleId, examDeck, Date.now(), durationSeconds);
         activeView = 'dashboard';
         saveCurrentState();
         sound.playClick();

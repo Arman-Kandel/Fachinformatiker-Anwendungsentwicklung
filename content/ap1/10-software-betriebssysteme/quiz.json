@@ -1,0 +1,166 @@
+{
+  "quizId": "ap1-10-software-betriebssysteme-quiz",
+  "title": "Software & Betriebssysteme - Quiz",
+  "questions": [
+    {
+      "id": "ap1-10-software-betriebssysteme-q1",
+      "question": "Was stellt ein Verzeichnisdienst bereit?",
+      "options": [
+        "Informationen über Objekte eines Netzwerks",
+        "Nur feste Druckerschriftarten",
+        "Nur Lötanweisungen",
+        "Nur Netzwerkkabel"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ein Verzeichnisdienst stellt Daten über Netzwerkobjekte Nutzern und Administratoren bereit.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory is a hierarchical structure that stores information about objects on a network.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-10-software-betriebssysteme-q2",
+      "question": "Wie organisiert AD DS Verzeichnisdaten?",
+      "options": [
+        "Hierarchisch in einem strukturierten Datenspeicher",
+        "In zufälligen PDF-Dateien",
+        "Nur in lokalen Bildschirmsperren",
+        "Als unbenannte Netzwerkports"
+      ],
+      "correctIndex": 0,
+      "explanation": "AD DS verwendet einen strukturierten Datenspeicher für eine hierarchische Organisation.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory service, such as Active Directory Domain Services (AD DS), provides the methods for storing directory data and making this data available to network users and administrators.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-10-software-betriebssysteme-q3",
+      "question": "Was kann ein Verzeichnisdienst verwalten?",
+      "options": [
+        "Freigaben, Server, Drucker und Benutzerkonten",
+        "Nur Stromkabel",
+        "Nur Kunststoffgehäuse",
+        "Nur Kaufbelege"
+      ],
+      "correctIndex": 0,
+      "explanation": "Typische Verzeichnisobjekte sind Ressourcen und Benutzer- oder Computerkonten.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory is a hierarchical structure that stores information about objects on a network.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-10-software-betriebssysteme-q4",
+      "question": "Wozu dienen Netzwerkzugriffsrechte?",
+      "options": [
+        "Zur Steuerung des zugelassenen Zugriffs",
+        "Zur Auswahl einer Gehäusefarbe",
+        "Zur Verkürzung aller Kabel",
+        "Zur Abschaffung des Betriebssystems"
+      ],
+      "correctIndex": 0,
+      "explanation": "Zugriffskontrolle ist Bestandteil der Sicherheitsintegration eines Verzeichnisdienstes.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory service, such as Active Directory Domain Services (AD DS), provides the methods for storing directory data and making this data available to network users and administrators.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-10-software-betriebssysteme-q5",
+      "question": "Welche Funktion unterstützt die Suche in einem Verzeichnis?",
+      "options": [
+        "Abfrage- und Indexmechanismen",
+        "Nur Hardwaremontage",
+        "Nur manuelle Papierlisten",
+        "Nur TCP-Ports"
+      ],
+      "correctIndex": 0,
+      "explanation": "Abfrage- und Indexmechanismen ermöglichen das Auffinden von Objekten und Eigenschaften.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory service, such as Active Directory Domain Services (AD DS), provides the methods for storing directory data and making this data available to network users and administrators.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-10-software-betriebssysteme-q6",
+      "question": "Was ist bei der Softwareauswahl für einen Arbeitsplatz zu prüfen?",
+      "options": [
+        "Kompatibilität mit Bedarf und Betriebssystem",
+        "Nur das aktuelle Werbemotiv",
+        "Nur die Gehäusefarbe",
+        "Nur die Lieferantenadresse"
+      ],
+      "correctIndex": 0,
+      "explanation": "Hard- und Software werden passend zum Kundenbedarf ausgewählt.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-10-software-betriebssysteme-q7",
+      "question": "Welche Aufgabe erfüllt ein Betriebssystem gegenüber Anwendungen?",
+      "options": [
+        "Bereitstellung und Verwaltung von Systemressourcen",
+        "Ausschließliche Darstellung von Werbematerial",
+        "Durchführung von Vertragsverhandlungen",
+        "Herstellung physischer Bauteile"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ein Betriebssystem koordiniert die für Anwendungen benötigten Systemressourcen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-10-software-betriebssysteme-q8",
+      "question": "Warum ist zentral organisierte Verzeichnisinformation sinnvoll?",
+      "options": [
+        "Administratoren und autorisierte Nutzer finden Daten strukturiert",
+        "Sie ersetzt alle Netzwerke",
+        "Sie erzeugt automatisch Hardware",
+        "Sie verhindert jede Benutzeranmeldung"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die hierarchische Struktur erleichtert das Auffinden und Verwalten von Verzeichnisdaten.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory is a hierarchical structure that stores information about objects on a network.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}

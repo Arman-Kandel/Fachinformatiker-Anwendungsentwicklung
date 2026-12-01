@@ -61,6 +61,106 @@
           "type": "official"
         }
       ]
+    },
+    {
+      "id": "ap1-02-sql-q4",
+      "question": "Welche Anweisung nennt die Quelle für SQL-Abfragen?",
+      "options": [
+        "SELECT",
+        "UPDATE",
+        "CREATE",
+        "DROP"
+      ],
+      "correctIndex": 0,
+      "explanation": "SELECT wird zum Abfragen von Tabellendaten verwendet.",
+      "sourceRefs": [
+        {
+          "sourceId": "POSTGRESQL-TUTORIAL-SELECT",
+          "section": "2.5 Querying a Table",
+          "quote": "An SQL SELECT statement is used to do this.",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-02-sql-q5",
+      "question": "Welche SQL-Klausel grenzt die gewünschten Zeilen ein?",
+      "options": [
+        "ORDER BY",
+        "WHERE",
+        "GROUP BY",
+        "CREATE"
+      ],
+      "correctIndex": 1,
+      "explanation": "Die WHERE-Klausel gibt an, welche Zeilen gewünscht sind.",
+      "sourceRefs": [
+        {
+          "sourceId": "POSTGRESQL-TUTORIAL-SELECT",
+          "section": "2.5 Querying a Table",
+          "quote": "A query can be “qualified” by adding a WHERE clause that specifies which rows are wanted.",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-02-sql-q6",
+      "question": "Wie nennt PostgreSQL Abfragen, die auf mehrere Tabellen zugreifen?",
+      "options": [
+        "Aggregatabfragen",
+        "Definitionsabfragen",
+        "JOIN-Abfragen",
+        "Transaktionsabfragen"
+      ],
+      "correctIndex": 2,
+      "explanation": "Abfragen über mehrere Tabellen werden als Join-Abfragen bezeichnet.",
+      "sourceRefs": [
+        {
+          "sourceId": "POSTGRESQL-TUTORIAL-JOIN",
+          "section": "2.6 Joins Between Tables",
+          "quote": "Queries that access multiple tables (or multiple instances of the same table) at one time are called join queries.",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-02-sql-q7",
+      "question": "Was legt der Ausdruck bei einer Join-Abfrage fest?",
+      "options": [
+        "Wie Tabellen in Dateien umbenannt werden",
+        "Welche Spalten als Primärschlüssel angelegt werden",
+        "Wie viele Tabellen im Schema erlaubt sind",
+        "Welche Zeilen aus den Tabellen einander zugeordnet werden"
+      ],
+      "correctIndex": 3,
+      "explanation": "Join-Abfragen kombinieren Zeilen über einen Ausdruck, der die Paarung festlegt.",
+      "sourceRefs": [
+        {
+          "sourceId": "POSTGRESQL-TUTORIAL-JOIN",
+          "section": "2.6 Joins Between Tables",
+          "quote": "They combine rows from one table with rows from a second table, with an expression specifying which rows are to be paired.",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-02-sql-q8",
+      "question": "Welche Datenbankkompetenz nennt die FIAusbV ausdrücklich?",
+      "options": [
+        "Datenbankmodelle unterscheiden, Daten organisieren und speichern sowie Abfragen erstellen",
+        "Ausschließlich grafische Datenbankoberflächen gestalten",
+        "Nur Datenbankserver installieren",
+        "Datenbanken ohne Abfragen dokumentieren"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die FIAusbV nennt sowohl Datenorganisation als auch das Erstellen von Abfragen.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "section": "Anlage, Berufsbildposition 4 Buchstabe e",
+          "quote": "Datenbankmodelle unterscheiden, Daten organisieren und speichern sowie Abfragen erstellen",
+          "type": "official"
+        }
+      ]
     }
   ]
 }

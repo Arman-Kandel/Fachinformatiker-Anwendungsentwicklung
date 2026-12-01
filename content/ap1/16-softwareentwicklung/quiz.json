@@ -1,0 +1,166 @@
+{
+  "quizId": "ap1-16-softwareentwicklung-quiz",
+  "title": "Softwareentwicklung - Quiz",
+  "questions": [
+    {
+      "id": "ap1-16-softwareentwicklung-q1",
+      "question": "Wofür sensibilisiert OWASP Proactive Controls?",
+      "options": [
+        "Für wichtige Bereiche der Anwendungssicherheit",
+        "Für Hardwareanschaffung",
+        "Für Marketingpreise",
+        "Für Vertragsabnahme"
+      ],
+      "correctIndex": 0,
+      "explanation": "OWASP beschreibt wichtige Bereiche für Entwickler und Anwendungssicherheit.",
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "The goal of the OWASP Top 10 Proactive Controls project is to raise awareness about application security by describing the most important areas of concern that software developers must be aware of.",
+          "section": "About this Project / Aim and Objective",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-16-softwareentwicklung-q2",
+      "question": "Wie sollen Proactive Controls angewendet werden?",
+      "options": [
+        "Konsistent und umfassend in allen Anwendungen",
+        "Nur in der letzten Phase",
+        "Nur bei externen Gästen",
+        "Nur in der Dokumentation"
+      ],
+      "correctIndex": 0,
+      "explanation": "OWASP empfiehlt eine konsistente und umfassende Anwendung.",
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "These controls should be used consistently and thoroughly throughout all applications.",
+          "section": "How to Use this Document",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-16-softwareentwicklung-q3",
+      "question": "Was bedeutet ein Kanban-WIP-Limit?",
+      "options": [
+        "Die gleichzeitig laufende Arbeit wird begrenzt",
+        "Alle Aufgaben starten gleichzeitig",
+        "Die Spalten werden abgeschafft",
+        "Das Pull-Prinzip wird ersetzt"
+      ],
+      "correctIndex": 0,
+      "explanation": "WIP-Limits begrenzen die laufende Arbeit.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Kanban-Board: WIP-Limit (work in progress), Pull statt Push, Spalten entsprechen Prozessschritten",
+          "section": "Themencluster > Methoden und Modelle",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-16-softwareentwicklung-q4",
+      "question": "Was kennzeichnet Pull in Kanban?",
+      "options": [
+        "Arbeit wird nach verfügbarer Kapazität gezogen",
+        "Neue Arbeit wird ungefragt zugeschoben",
+        "Alle Tickets werden automatisch geschlossen",
+        "Jede Spalte wird täglich gelöscht"
+      ],
+      "correctIndex": 0,
+      "explanation": "Pull ersetzt das ungebremste Zuschieben von Arbeit.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Kanban-Board: WIP-Limit (work in progress), Pull statt Push, Spalten entsprechen Prozessschritten",
+          "section": "Themencluster > Methoden und Modelle",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-16-softwareentwicklung-q5",
+      "question": "Wofür bilden Kanban-Spalten Prozessschritte ab?",
+      "options": [
+        "Für den sichtbaren Ablauf der Arbeit",
+        "Für die Ersetzung des Quellcodes",
+        "Für die Bestimmung von Hardwarepreisen",
+        "Für die Dokumentation von Verträgen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kanban-Spalten entsprechen Prozessschritten.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Kanban-Board: WIP-Limit (work in progress), Pull statt Push, Spalten entsprechen Prozessschritten",
+          "section": "Themencluster > Methoden und Modelle",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-16-softwareentwicklung-q6",
+      "question": "Welche Zielgruppe spricht OWASP Proactive Controls an?",
+      "options": [
+        "Primär Entwickler und weitere am Softwarebau Beteiligte",
+        "Ausschließlich Buchhalter",
+        "Ausschließlich Grafiker",
+        "Ausschließlich Kundenberater"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Controls richten sich primär an Entwickler und weitere Softwarebeteiligte.",
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "The goal of the OWASP Top 10 Proactive Controls project is to raise awareness about application security by describing the most important areas of concern that software developers must be aware of.",
+          "section": "About this Project / Aim and Objective",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-16-softwareentwicklung-q7",
+      "question": "Was ist bei Sicherheitskontrollen wichtig?",
+      "options": [
+        "Sie werden in allen Anwendungen konsequent genutzt",
+        "Sie werden nur am Ende dokumentiert",
+        "Sie ersetzen Tests vollständig",
+        "Sie gelten nur für Marketingseiten"
+      ],
+      "correctIndex": 0,
+      "explanation": "OWASP empfiehlt eine konsistente und umfassende Nutzung.",
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "These controls should be used consistently and thoroughly throughout all applications.",
+          "section": "How to Use this Document",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-16-softwareentwicklung-q8",
+      "question": "Welche Praxis unterstützt Software-Sicherheit?",
+      "options": [
+        "Sicherheitsthemen bereits in der Entwicklung beachten",
+        "Sicherheit erst nach der Abnahme prüfen",
+        "Alle Eingaben ungeprüft übernehmen",
+        "Unsichere Standards verwenden"
+      ],
+      "correctIndex": 0,
+      "explanation": "OWASP sensibilisiert Entwickler für Anwendungssicherheit bereits durch Controls.",
+      "sourceRefs": [
+        {
+          "sourceId": "OWASP-PROACTIVE-CONTROLS",
+          "quote": "The goal of the OWASP Top 10 Proactive Controls project is to raise awareness about application security by describing the most important areas of concern that software developers must be aware of.",
+          "section": "About this Project / Aim and Objective",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}

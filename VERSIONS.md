@@ -2,6 +2,18 @@
 
 > **Wichtig für Agents:** Bei jeder Anpassung am Codebase muss diese Datei um die vorgenommenen Änderungen ergänzt werden.
 
+## [0.2.2] - 2026-12-01
+### Hinzugefügt
+- AP1-Recherche-Skill für verifizierte, eigenständig formulierte Lerninhalte und kurze Quellenbelege.
+- Sidebar-Sortierung nach Prüfungsrelevanz, Schwierigkeit, Fortschritt oder Alphabet sowie Filter für hohe Relevanz und offene Module.
+- Prüfungssimulation ohne feste Fragenobergrenze mit 90 Sekunden pro Frage und einer Dauer zwischen 5 und 20 Minuten.
+- Dynamischer Content-Loader für alle AP1-Module und Quiz-Dateien.
+- Die sechs kleineren Bestandsmodule wurden auf jeweils acht source-backed Fragen erweitert; bestehende Fragen-IDs bleiben bestehen.
+- Neun neue AP1-Module zu Netzwerktechnik, Hardware, Software/Betriebssystemen, Datenschutz, Kundenberatung, Verträgen, Qualitätssicherung, Marketing und Softwareentwicklung mit jeweils acht Fragen.
+
+### Verbessert
+- Prüfungsrelevanz ist im Modulindex typisiert und vorhandener Fortschritt bleibt bei einer geänderten Fragenzahl erhalten.
+
 ## [0.2.1] - 2026-11-17
 ### Behoben
 - Fehlerhafte Modul-Auswahl durch unvollständige State-Initialisierung und fehlende gemeinsame Auswahl-Logik behoben.

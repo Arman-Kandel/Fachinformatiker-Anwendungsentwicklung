@@ -61,6 +61,106 @@
           "type": "educational-guide"
         }
       ]
+    },
+    {
+      "id": "ap1-07-wirt-q4",
+      "question": "Wie beschreibt die Quelle die Amortisation als Rechenansatz?",
+      "options": [
+        "Investition geteilt durch Ertrag pro Jahr",
+        "Ertrag pro Jahr geteilt durch Umsatz",
+        "Variable Kosten minus Stückpreis",
+        "Listenpreis minus Umsatzsteuer"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Themencluster nennt Investition geteilt durch Ertrag pro Jahr als Amortisationsansatz.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "quote": "Amortisation: Investition / Ertrag pro Jahr",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-07-wirt-q5",
+      "question": "Welche Preisstufen gehören laut Themenquelle zur Handelskalkulation?",
+      "options": [
+        "Nur Listenpreis und Umsatz",
+        "Unter anderem Bezugspreis, Selbstkosten und Verkaufspreise",
+        "Nur variable Stückkosten und Deckungsbeitrag",
+        "Ausschließlich Materialkosten und Gewinn"
+      ],
+      "correctIndex": 1,
+      "explanation": "Die Handelskalkulation umfasst mehrere Einkaufs-, Selbstkosten- und Verkaufspreisstufen.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Angebotsvergleich",
+          "quote": "Handelskalkulation: Listen-, Ziel-, Bareinkaufspreis, Bezugspreis, Selbstkosten, Bar-, Ziel-, Listenverkaufspreis",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-07-wirt-q6",
+      "question": "Was wird beim Break-Even-Point ermittelt?",
+      "options": [
+        "Der jährliche Personalbedarf",
+        "Die maximale Netzwerkbandbreite",
+        "Der Punkt, an dem Erlöse und Kosten einander ausgleichen",
+        "Die Dauer eines Softwaretests"
+      ],
+      "correctIndex": 2,
+      "explanation": "Der Break-Even-Point gehört zu den betriebswirtschaftlichen Methoden der Wirtschaftlichkeitsprüfung.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "quote": "Break-Even-Point ermitteln",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-07-wirt-q7",
+      "question": "Welche Finanzierungsvarianten werden im Themencluster verglichen?",
+      "options": [
+        "Nur Eigenkapital und Umsatzsteuer",
+        "Cloud, Container und Virtualisierung",
+        "Vollbackup und inkrementelles Backup",
+        "Kauf, Leasing und Miete"
+      ],
+      "correctIndex": 3,
+      "explanation": "Die Quelle nennt Vor- und Nachteile von Kauf, Leasing und Miete.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "quote": "Vor-/Nachteile Kauf/Leasing/Miete",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-07-wirt-q8",
+      "question": "Was gehört laut Themenquelle zur Budgetplanung?",
+      "options": [
+        "Sie ist Teil der Unternehmensplanung",
+        "Sie ersetzt die Risikoanalyse",
+        "Sie wird ausschließlich nach Projektabschluss durchgeführt",
+        "Sie ist eine Form der Datensicherung"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Quelle ordnet Budgetplanung der Unternehmensplanung zu.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "section": "Themencluster > Wirtschaftlichkeit",
+          "quote": "Budgetplanung als Teil der Unternehmensplanung",
+          "type": "educational-guide"
+        }
+      ]
     }
   ]
 }

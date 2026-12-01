@@ -1,0 +1,166 @@
+{
+  "quizId": "ap1-13-vertraege-leistung-quiz",
+  "title": "Verträge & Leistungserbringung - Quiz",
+  "questions": [
+    {
+      "id": "ap1-13-vertraege-leistung-q1",
+      "question": "Was verpflichtet der Unternehmer nach § 631 BGB?",
+      "options": [
+        "Zur Herstellung des versprochenen Werkes",
+        "Zur Lieferung ohne Vergütung",
+        "Zur Beseitigung aller Rechte",
+        "Zur Erstattung aller Anfragen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Unternehmer ist zur Herstellung des versprochenen Werkes verpflichtet.",
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Durch den Werkvertrag wird der Unternehmer zur Herstellung des versprochenen Werkes, der Besteller zur Entrichtung der vereinbarten Vergütung verpflichtet.",
+          "section": "§ 631 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-13-vertraege-leistung-q2",
+      "question": "Was verpflichtet der Besteller nach § 631 BGB?",
+      "options": [
+        "Zur Entrichtung der vereinbarten Vergütung",
+        "Zur Herstellung des Werkstoffs",
+        "Zur Übernahme der Leitung",
+        "Zur Aufgabe aller Rechte"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Besteller entrichtet die vereinbarte Vergütung.",
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Durch den Werkvertrag wird der Unternehmer zur Herstellung des versprochenen Werkes, der Besteller zur Entrichtung der vereinbarten Vergütung verpflichtet.",
+          "section": "§ 631 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-13-vertraege-leistung-q3",
+      "question": "Wann ist das Werk abzunehmen?",
+      "options": [
+        "Wenn es vertragsgemäß hergestellt wurde",
+        "Sofort vor Vertragsschluss",
+        "Nur bei einer Vertragsverletzung",
+        "Wenn der Unternehmer verzichtet"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Abnahmepflicht betrifft das vertragsgemäß hergestellte Werk.",
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Der Besteller ist verpflichtet, das vertragsgemäß hergestellte Werk abzunehmen, sofern nicht nach Beschaffenheit des Werkes die Abnahme ausgeschlossen ist.",
+          "section": "§ 640 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-13-vertraege-leistung-q4",
+      "question": "Was gehört in ein Abnahmeprotokoll?",
+      "options": [
+        "Vollständigkeit, Funktionstauglichkeit und Schadensfreiheit",
+        "Nur Werbeausgaben",
+        "Nur die Kundennummer",
+        "Nur den Kaufpreis"
+      ],
+      "correctIndex": 0,
+      "explanation": "Das Abnahmeprotokoll dokumentiert die geprüften Merkmale des Werks.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Abnahmeprotokoll mit Angaben zu Vollständigkeit, Funktionseignung und Schadensfreiheit des geprüften Werks erstellen",
+          "section": "Themencluster > Leistungserbringung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-13-vertraege-leistung-q5",
+      "question": "Welche Parteien nennt § 631 BGB?",
+      "options": [
+        "Unternehmer und Besteller",
+        "Käufer und Importeur",
+        "Gläubiger und Vermieter",
+        "Hersteller und Finanzamt"
+      ],
+      "correctIndex": 0,
+      "explanation": "Der Werkvertrag verbindet Unternehmer und Besteller.",
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Durch den Werkvertrag wird der Unternehmer zur Herstellung des versprochenen Werkes, der Besteller zur Entrichtung der vereinbarten Vergütung verpflichtet.",
+          "section": "§ 631 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-13-vertraege-leistung-q6",
+      "question": "Welche Rolle hat die Abnahme für die Leistungserbringung?",
+      "options": [
+        "Sie dokumentiert die Übernahme des geprüften Werks",
+        "Sie ersetzt den Werkvertrag",
+        "Sie beendet alle Gewährleistungsrechte",
+        "Sie legt automatisch einen neuen Preis fest"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Abnahme und ein Protokoll sichern den Leistungsnachweis.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Abnahmeprotokoll mit Angaben zu Vollständigkeit, Funktionseignung und Schadensfreiheit des geprüften Werks erstellen",
+          "section": "Themencluster > Leistungserbringung",
+          "type": "educational-guide"
+        }
+      ]
+    },
+    {
+      "id": "ap1-13-vertraege-leistung-q7",
+      "question": "Was prüft die Abnahme typischerweise?",
+      "options": [
+        "Vertragserfüllung und Sachmängelfreiheit",
+        "Nur die Bonität des Unternehmens",
+        "Nur die Lieferadresse",
+        "Nur die Verpackung"
+      ],
+      "correctIndex": 0,
+      "explanation": "Die Abnahme bezieht sich auf das vertragsgemäß hergestellte Werk.",
+      "sourceRefs": [
+        {
+          "sourceId": "BGB-WERKVERTRAG",
+          "quote": "Der Besteller ist verpflichtet, das vertragsgemäß hergestellte Werk abzunehmen, sofern nicht nach Beschaffenheit des Werkes die Abnahme ausgeschlossen ist.",
+          "section": "§ 640 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ap1-13-vertraege-leistung-q8",
+      "question": "Warum wird die Abnahme protokolliert?",
+      "options": [
+        "Für einen nachvollziehbaren Nachweis über Vollständigkeit und Funktion",
+        "Damit keine Leistung geprüft wird",
+        "Damit die Vergütung entfällt",
+        "Damit der Vertrag automatisch widerrufen wird"
+      ],
+      "correctIndex": 0,
+      "explanation": "Das Protokoll belegt Vollständigkeit, Funktionstauglichkeit und Schadensfreiheit.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Abnahmeprotokoll mit Angaben zu Vollständigkeit, Funktionseignung und Schadensfreiheit des geprüften Werks erstellen",
+          "section": "Themencluster > Leistungserbringung",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

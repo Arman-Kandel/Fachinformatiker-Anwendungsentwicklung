@@ -62,9 +62,9 @@ export function buildReviewQueue(
     .map((question) => question.id);
 }
 
-export function buildExamDeck(questions: Question[], reviewQueue: string[], limit = 3): string[] {
+export function buildExamDeck(questions: Question[], reviewQueue: string[], limit?: number): string[] {
   const uniqueQueue = [...new Set([...reviewQueue, ...questions.map((question) => question.id)])];
-  return uniqueQueue.slice(0, Math.min(limit, uniqueQueue.length));
+  return limit === undefined ? uniqueQueue : uniqueQueue.slice(0, Math.max(0, Math.min(limit, uniqueQueue.length)));
 }
 
 export function startExamSession(
@@ -264,6 +264,24 @@ export function buildModuleProgress(
     total: totalQuestions,
     lastPracticedAt,
     status: totalQuestions > 0 && seen >= totalQuestions ? 'completed' : seen > 0 ? 'in-progress' : 'not-started',
+  };
+}
+
+export function reconcileModuleProgress(progress: ModuleProgress, totalQuestions: number): ModuleProgress {
+  if (!Number.isSafeInteger(totalQuestions) || totalQuestions < 0) {
+    throw new RangeError('totalQuestions must be a non-negative integer');
+  }
+
+  const seen = Math.min(progress.seen, totalQuestions);
+  const correct = Math.min(progress.correct, seen);
+  return {
+    ...progress,
+    seen,
+    correct,
+    total: totalQuestions,
+    status: totalQuestions > 0 && seen >= totalQuestions
+      ? 'completed'
+      : seen > 0 ? 'in-progress' : 'not-started',
   };
 }
 

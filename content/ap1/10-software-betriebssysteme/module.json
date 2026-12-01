@@ -1,0 +1,87 @@
+{
+  "moduleId": "ap1-10-software-betriebssysteme",
+  "exam": "AP1",
+  "title": "Software & Betriebssysteme",
+  "difficulty": "mittel",
+  "status": "ready",
+  "tags": [
+    "AP1",
+    "Software",
+    "Betriebssystem",
+    "Verzeichnisdienst"
+  ],
+  "learningObjectives": [
+    "Betriebssystem und Verzeichnisdienst voneinander abgrenzen.",
+    "Zentrale Objekte und Zugriffsrechte eines Netzwerks einordnen.",
+    "Software und Betriebssystem auf einen ermittelten Arbeitsbedarf abstimmen."
+  ],
+  "dependencies": [
+    "ap1-03-pruefungsrahmen"
+  ],
+  "examRelevance": "hoch",
+  "estimatedMinutes": 18,
+  "sourceRefs": [
+    {
+      "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+      "quote": "A directory is a hierarchical structure that stores information about objects on a network.",
+      "section": "Introduction",
+      "type": "official"
+    }
+  ],
+  "sections": [
+    {
+      "id": "verzeichnis",
+      "type": "theory",
+      "title": "Verzeichnisdienste",
+      "content": "Ein Verzeichnis ist eine hierarchische Struktur für Informationen über Objekte eines Netzwerks. Ein Verzeichnisdienst stellt diese Daten autorisierten Nutzern und Administratoren verfügbar.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory is a hierarchical structure that stores information about objects on a network.",
+          "section": "Introduction",
+          "type": "official"
+        },
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory service, such as Active Directory Domain Services (AD DS), provides the methods for storing directory data and making this data available to network users and administrators.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "objekte",
+      "type": "theory",
+      "title": "Objekte und Zugriffsrechte",
+      "content": "Verzeichnisdaten können gemeinsame Ressourcen wie Server, Laufwerke und Drucker sowie Benutzer- und Computerkonten umfassen. Sicherheitsmechanismen integrieren Anmeldung und Zugriffskontrolle.",
+      "sourceRefs": [
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory is a hierarchical structure that stores information about objects on a network.",
+          "section": "Introduction",
+          "type": "official"
+        },
+        {
+          "sourceId": "MICROSOFT-AD-DS-OVERVIEW",
+          "quote": "A directory service, such as Active Directory Domain Services (AD DS), provides the methods for storing directory data and making this data available to network users and administrators.",
+          "section": "Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "auswahl",
+      "type": "summary",
+      "title": "Softwareauswahl für den Arbeitsplatz",
+      "content": "Für einen Arbeitsplatz werden Betriebssystemfunktionen, Anwendungen und Zugriffsrechte auf den ermittelten Bedarf abgestimmt. Die Auswahl wird konfiguriert und getestet.",
+      "sourceRefs": [
+        {
+          "sourceId": "IT-BERUFE-PODCAST-AP1",
+          "quote": "Im Prüfungsbereich Einrichten eines IT-gestützten Arbeitsplatzes hat der Prüfling nach §9 FIAusbV nachzuweisen, dass er in der Lage ist, Kundenbedarfe zielgruppengerecht zu ermitteln, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten, einen IT-Arbeitsplatz zu konfigurieren und zu testen und dabei die Bestimmungen und die betrieblichen Vorgaben zum Datenschutz, zur IT-Sicherheit und zur Qualitätssicherung einzuhalten, Kunden und Kundinnen in die Nutzung des Arbeitsplatzes einzuweisen und die Leistungserbringung zu kontrollieren und zu protokollieren.",
+          "section": "Themenbereich der Prüfung",
+          "type": "educational-guide"
+        }
+      ]
+    }
+  ]
+}

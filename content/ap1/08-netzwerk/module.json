@@ -1,0 +1,87 @@
+{
+  "moduleId": "ap1-08-netzwerk",
+  "exam": "AP1",
+  "title": "Netzwerkgrundlagen",
+  "difficulty": "mittel",
+  "status": "ready",
+  "tags": [
+    "AP1",
+    "Netzwerk",
+    "TCP",
+    "IPv6"
+  ],
+  "learningObjectives": [
+    "TCP als zuverlässigen, geordneten Transportdienst erklären.",
+    "IPv6 und private IPv4-Adressbereiche unterscheiden.",
+    "Portnummern als Zuordnung von Datenflüssen zu Diensten einordnen."
+  ],
+  "dependencies": [
+    "ap1-03-pruefungsrahmen"
+  ],
+  "examRelevance": "hoch",
+  "estimatedMinutes": 18,
+  "sourceRefs": [
+    {
+      "sourceId": "IETF-RFC9293",
+      "quote": "TCP provides a reliable, in-order, byte-stream service to applications.",
+      "section": "Abstract",
+      "type": "official"
+    }
+  ],
+  "sections": [
+    {
+      "id": "tcp",
+      "type": "theory",
+      "title": "TCP als Transportdienst",
+      "content": "TCP stellt Anwendungen einen zuverlässigen, geordneten Byte-Stream bereit. Verluste werden über die Sequenzierung erkannt und betroffene Segmente können erneut übertragen werden.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP provides a reliable, in-order, byte-stream service to applications.",
+          "section": "Abstract",
+          "type": "official"
+        },
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP reliability consists of detecting packet losses (via sequence numbers) and errors (via per-segment checksums), as well as correction via retransmission.",
+          "section": "2.2 Key TCP Concepts",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "adressen",
+      "type": "theory",
+      "title": "IPv6 und private Adressen",
+      "content": "RFC 8200 definiert die Internet-Protokoll-Version 6. RFC 1918 beschreibt für IPv4 die Adressallokation für private Internets, deren Adressen innerhalb einer Organisation genutzt werden.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC8200",
+          "quote": "This document specifies version 6 of the Internet Protocol (IPv6).",
+          "section": "Abstract",
+          "type": "official"
+        },
+        {
+          "sourceId": "IETF-RFC1918",
+          "quote": "This document describes address allocation for private internets.",
+          "section": "1. Introduction",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "type": "summary",
+      "title": "Ports und Flüsse",
+      "content": "TCP verwendet Portnummern zur Zuordnung von Diensten und zum Multiplexing verschiedener Kommunikationsflüsse zwischen Rechnern.",
+      "sourceRefs": [
+        {
+          "sourceId": "IETF-RFC9293",
+          "quote": "TCP uses port numbers to identify application services and to multiplex distinct flows between hosts.",
+          "section": "2.2 Key TCP Concepts",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}
