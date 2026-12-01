@@ -2,6 +2,8 @@
 
 Eine statische Lernplattform für IHK-relevante Inhalte mit lokalem Browser-State, modularem Aufbau und GitHub Pages-Hosting.
 
+https://arman-kandel.github.io/Fachinformatiker-Anwendungsentwicklung/
+
 ## Funktionen
 
 - modulare Lernpfade für AP1 und AP2
