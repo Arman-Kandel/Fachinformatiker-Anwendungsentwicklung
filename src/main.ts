@@ -61,7 +61,6 @@ let activeStageTab: 'quiz' | 'theory' | 'sources' = 'quiz';
 let activeSortMode: 'relevanz' | 'schwierigkeit' | 'fortschritt' | 'alphabetisch' = 'relevanz';
 let activeModuleFilter: 'alle' | 'hoch' | 'offen' = 'alle';
 let activeSidebarExpanded = false;
-let activeHeaderToolsExpanded = false;
 let streak = 0;
 let xp = Number(localStorage.getItem('ihk-xp') || 0);
 const answerDrafts = new Map<string, number[]>();
@@ -732,7 +731,7 @@ function render(): void {
 
   app.innerHTML = `
     <div class="app-shell">
-      <header class="page-header ${activeHeaderToolsExpanded ? 'is-expanded' : ''}">
+      <header class="page-header">
         <div class="brand-section">
           <div class="brand-logo">⚡</div>
           <div class="brand-title">
@@ -741,27 +740,17 @@ function render(): void {
           </div>
         </div>
 
-        <button
-          class="header-tools-toggle"
-          type="button"
-          data-action="toggle-tools"
-          aria-controls="header-tools"
-          aria-expanded="${activeHeaderToolsExpanded}"
-          aria-label="${activeHeaderToolsExpanded ? 'Werkzeuge ausblenden' : 'Werkzeuge einblenden'}"
-          title="Werkzeuge"
-        >•••</button>
-
         <div class="header-tools" id="header-tools">
           <div class="dopamine-hud">
-            <div class="hud-item hud-streak ${streak > 0 ? 'fire-active' : ''}" title="Aktuelle Serie richtiger Antworten">
+            <div class="hud-item hud-streak ${streak > 0 ? 'fire-active' : ''}" role="status" tabindex="0" aria-label="Aktuelle Serie: ${streak}" title="Aktuelle Serie richtiger Antworten">
               <span>🔥</span>
               <span>${streak} Streak</span>
             </div>
-            <div class="hud-item hud-xp" title="Erspielte Erfahrungspunkte">
+            <div class="hud-item hud-xp" role="status" tabindex="0" aria-label="Erfahrungspunkte: ${xp}" title="Erspielte Erfahrungspunkte">
               <span>⭐</span>
               <span>${xp} XP</span>
             </div>
-            <div class="hud-item hud-mastery" title="Mastery-Level">
+            <div class="hud-item hud-mastery" role="status" tabindex="0" aria-label="Mastery-Level: ${escapeHtml(mastery.label)}, ${mastery.percent} Prozent" title="Mastery-Level">
               <span>🏆</span>
               <span>${escapeHtml(mastery.label)} (${mastery.percent}%)</span>
             </div>
@@ -769,16 +758,28 @@ function render(): void {
 
           <div class="header-actions">
             ${activeView === 'settings' ? `
-              <button class="primary" type="button" data-action="close-settings">← Dashboard</button>
-            ` : `
-              <button class="primary" type="button" data-action="quick-test" title="Schnelle Trainingsfrage">🚀 Schnelltest</button>
-              <button type="button" data-action="exam-mode" title="Prüfungssimulation mit 90 Sekunden pro Frage">⏱️ Prüfung</button>
-              <button type="button" data-action="export-state" title="Lernstand als JSON sichern">💾</button>
-              <button type="button" data-action="import-state" title="Lernstand aus JSON wiederherstellen">📂</button>
-              <button class="icon-btn" type="button" data-action="toggle-sound" title="${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummstellen'}">
-                ${sound.isMuted() ? '🔇' : '🔊'}
+              <button class="header-action" type="button" data-action="close-settings" aria-label="Zurück zum Dashboard" title="Zurück zum Dashboard">
+                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">←</span><span class="header-action-label">Dashboard</span>
               </button>
-              <button type="button" class="icon-btn" data-action="open-settings" title="Einstellungen & Dokumentation">⚙️</button>
+            ` : `
+              <button class="header-action primary" type="button" data-action="quick-test" aria-label="Schnelltest starten" title="Schnelle Trainingsfrage">
+                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">🚀</span><span class="header-action-label">Schnelltest</span>
+              </button>
+              <button class="header-action" type="button" data-action="exam-mode" aria-label="Prüfungssimulation starten" title="Prüfungssimulation mit 90 Sekunden pro Frage">
+                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">⏱️</span><span class="header-action-label">Prüfung</span>
+              </button>
+              <button class="header-action" type="button" data-action="export-state" aria-label="Lernstand sichern" title="Lernstand als JSON sichern">
+                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">💾</span><span class="header-action-label">Sichern</span>
+              </button>
+              <button class="header-action" type="button" data-action="import-state" aria-label="Lernstand importieren" title="Lernstand aus JSON wiederherstellen">
+                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">📂</span><span class="header-action-label">Importieren</span>
+              </button>
+              <button class="header-action" type="button" data-action="toggle-sound" aria-label="${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummstellen'}" title="${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummstellen'}">
+                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">${sound.isMuted() ? '🔇' : '🔊'}</span><span class="header-action-label">${sound.isMuted() ? 'Sound an' : 'Sound aus'}</span>
+              </button>
+              <button class="header-action" type="button" data-action="open-settings" aria-label="Einstellungen öffnen" title="Einstellungen & Dokumentation">
+                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">⚙️</span><span class="header-action-label">Einstellungen</span>
+              </button>
             `}
             <input type="file" accept="application/json,.json" data-state-import-input hidden>
           </div>
@@ -1204,13 +1205,9 @@ function render(): void {
       if (!action) return;
 
       if (action === 'toggle-sidebar') {
-        activeSidebarExpanded = !activeSidebarExpanded;
-        render();
-        return;
-      }
-
-      if (action === 'toggle-tools') {
-        activeHeaderToolsExpanded = !activeHeaderToolsExpanded;
+        activeSidebarExpanded = window.matchMedia('(hover: none)').matches
+          ? !activeSidebarExpanded
+          : false;
         render();
         return;
       }

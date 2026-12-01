@@ -14,7 +14,7 @@ https://arman-kandel.github.io/Fachinformatiker-Anwendungsentwicklung/
 - Wiederholungs-Queue für falsch beantwortete Fragen
 - Mastery-Status, zeitbegrenzte Kurzprüfung und Ergebnisreview
 - Tagesagenda mit priorisierten Wiederholungen und offenen Fragen
-- helles, dunkelblaues Lern-Cockpit mit kompakter, bei Bedarf einblendbarer Navigation
+- kontrastreiches, helles Lern-Cockpit mit dunkelblauer Basis; jedes Header-Werkzeug klappt einzeln per Hover/Fokus aus
 - statische Auslieferung über GitHub Pages
 
 Gespeicherte Einzelantworten aus älteren Versionen bleiben als numerische Antworten erhalten. Neue Antworttypen werden zusätzlich als Listen oder Textwerte lokal gespeichert.

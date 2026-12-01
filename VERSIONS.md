@@ -11,7 +11,7 @@
 ### Verbessert
 - Antwortoptionen werden pro Frage stabil durchmischt; gespeicherte Antworten bleiben an den ursprünglichen Antwortwert gebunden und werden nicht invalidiert.
 - Persistenz akzeptiert zusätzlich Listen- und Textantworten, ohne bestehende numerische Lernstände oder den Export zu verwerfen.
-- UI auf weißen Hintergrund und Dunkelblau umgestellt; Navigation und Zusatzwerkzeuge sind kompakt und per Hover, Fokus oder Schaltfläche erreichbar.
+- UI mit kontrastreicher Dunkelblau-Akzentpalette überarbeitet; das Seitenmenü schließt beim Verlassen, und Header-Werkzeuge klappen einzeln aus farbigen Punkten aus.
 
 ## [0.2.2] - 2026-12-01
 ### Hinzugefügt
