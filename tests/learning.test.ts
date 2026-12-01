@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getApprovedSourceUrl, getModuleById, getModuleCatalog, getModuleIndex, getQuizByModuleId } from '../src/app/content-loader/content-loader';
 import { loadAppState, normalizeAppState, parseAppStateExport, saveAppState, serializeAppState } from '../src/app/storage/local-store';
 import { escapeHtml } from '../src/lib/html';
-import { answerExamQuestion, buildExamDeck, buildModuleOverview, buildModuleProgress, buildReviewQueue, buildStudyAgenda, computeAccuracy, expireExamSession, getExamRemainingSeconds, getExamResult, getMasteryLevel, getQuestionAnswerKey, reconcileModuleProgress, startExamSession, updateModuleProgressForAnswer, validateModule } from '../src/lib/learning';
+import { answerExamQuestion, buildExamDeck, buildModuleOverview, buildModuleProgress, buildReviewQueue, buildStudyAgenda, computeAccuracy, expireExamSession, getExamRemainingSeconds, getExamResult, getMasteryLevel, getQuestionAnswerKey, getQuestionDisplayOrder, isQuestionAnswerCorrect, reconcileModuleProgress, startExamSession, updateModuleProgressForAnswer, validateModule } from '../src/lib/learning';
 import type { AppState, Module } from '../src/types';
 import sourceCatalog from '../sources/catalog.json';
 
@@ -66,12 +66,65 @@ describe('learning logic', () => {
     expect(quiz.questions.every((question) => question.sourceRefs.some((ref) => ref.sourceId === 'FIAUSBV' && ref.quote.length > 0))).toBe(true);
   });
 
-  it('provides at least eight source-backed questions per AP1 module with unique ids', () => {
+  it('registers an AP2 overview with the complete legal exam scope and varied question types', () => {
+    const module = getModuleById('ap2-01-pruefungsbereiche-ae');
+    const quiz = getQuizByModuleId('ap2-01-pruefungsbereiche-ae');
+
+    expect(module?.exam).toBe('AP2');
+    expect(quiz?.questions).toHaveLength(12);
+    expect(new Set(quiz?.questions.map((question) => question.type ?? 'single-choice')).size).toBeGreaterThan(1);
+    expect(getModuleIndex().some((entry) => entry.moduleId === module?.moduleId && entry.exam === 'AP2')).toBe(true);
+  });
+
+  it('provides at least eight source-backed questions per module with unique ids', () => {
     for (const module of getModuleCatalog()) {
       const quiz = getQuizByModuleId(module.moduleId);
       expect(quiz?.questions.length).toBeGreaterThanOrEqual(8);
       expect(new Set(quiz?.questions.map((question) => question.id)).size).toBe(quiz?.questions.length);
     }
+  });
+
+  it('mixes displayed options consistently without making every correct choice option A', () => {
+    const firstOrder = getQuestionDisplayOrder('stable-question', 4);
+    expect(getQuestionDisplayOrder('stable-question', 4)).toEqual(firstOrder);
+    expect([...firstOrder].sort((left, right) => left - right)).toEqual([0, 1, 2, 3]);
+
+    const correctPositions = getModuleCatalog().flatMap((module) =>
+      getQuizByModuleId(module.moduleId)?.questions.flatMap((question) => {
+        if (question.type !== undefined && question.type !== 'single-choice' && question.type !== 'true-false') return [];
+        return [getQuestionDisplayOrder(question.id, question.options.length).indexOf(question.correctIndex)];
+      }) ?? []
+    );
+    expect(new Set(correctPositions).size).toBeGreaterThan(1);
+  });
+
+  it('evaluates multi-select, short-answer, and ordering responses', () => {
+    expect(isQuestionAnswerCorrect({
+      id: 'multi',
+      type: 'multiple-select',
+      question: 'Choose both',
+      options: ['one', 'two', 'three'],
+      correctIndices: [0, 2],
+      explanation: '',
+      sourceRefs: [],
+    }, [2, 0])).toBe(true);
+    expect(isQuestionAnswerCorrect({
+      id: 'text',
+      type: 'short-answer',
+      question: 'Short answer',
+      acceptedAnswers: ['SQL'],
+      explanation: '',
+      sourceRefs: [],
+    }, '  sql  ')).toBe(true);
+    expect(isQuestionAnswerCorrect({
+      id: 'order',
+      type: 'ordering',
+      question: 'Order these',
+      items: ['first', 'second', 'third'],
+      correctOrder: [0, 1, 2],
+      explanation: '',
+      sourceRefs: [],
+    }, [0, 2, 1])).toBe(false);
   });
 
   it('uses only approved source excerpts for module and quiz claims', () => {
@@ -157,7 +210,13 @@ describe('learning logic', () => {
 
   it('updates progress when a wrong answer is corrected without double-counting', () => {
     const progress = buildModuleProgress('module-one', 3, 1, 0, '2026-11-10T12:00:00.000Z');
-    const retried = updateModuleProgressForAnswer(progress, 0, 1, 1, '2026-11-10T12:05:00.000Z');
+    const retried = updateModuleProgressForAnswer(
+      progress,
+      0,
+      1,
+      { id: 'q1', question: 'Q1', options: ['a', 'b'], correctIndex: 1, explanation: '', sourceRefs: [] },
+      '2026-11-10T12:05:00.000Z',
+    );
 
     expect(retried.seen).toBe(1);
     expect(retried.correct).toBe(1);
@@ -226,6 +285,35 @@ describe('learning logic', () => {
       { id: 'q2', correctIndex: 0, question: 'Q2', options: ['a', 'b'], explanation: '', sourceRefs: [] },
       { id: 'q3', correctIndex: 0, question: 'Q3', options: ['a', 'b'], explanation: '', sourceRefs: [] },
     ])).toEqual({ correct: 2, total: 3, percent: 67 });
+  });
+
+  it('scores composite answers in exam sessions', () => {
+    const questions = [
+      {
+        id: 'q-multi',
+        type: 'multiple-select' as const,
+        question: 'Select both',
+        options: ['one', 'two', 'three'],
+        correctIndices: [0, 2],
+        explanation: '',
+        sourceRefs: [],
+      },
+      {
+        id: 'q-text',
+        type: 'short-answer' as const,
+        question: 'Name the language',
+        acceptedAnswers: ['TypeScript'],
+        explanation: '',
+        sourceRefs: [],
+      },
+    ];
+    const started = startExamSession('module-one', ['q-multi', 'q-text'], 1_000, 120);
+    expect(started).not.toBeNull();
+    if (!started) return;
+
+    const first = answerExamQuestion(started, 'q-multi', [2, 0], 2_000);
+    const completed = answerExamQuestion(first, 'q-text', 'typescript', 3_000);
+    expect(getExamResult(completed, questions)).toEqual({ correct: 2, total: 2, percent: 100 });
   });
 
   it('expires an unanswered exam at its deadline', () => {
@@ -418,7 +506,7 @@ describe('learning logic', () => {
       moduleProgress: {
         'module-one': { seen: 2, correct: 99, total: 3, lastPracticedAt: '2026-11-10T12:00:00.000Z', status: 'invalid' },
       },
-      answeredQuestions: { 'module-one::q1': 1, q1: 0, invalid: '1' },
+      answeredQuestions: { 'module-one::q1': 1, q1: 0, multi: [0, 2], text: 'answer', invalid: { value: 1 } },
       examSession: { moduleId: 'module-one', questionIds: ['q1'], answers: {}, currentIndex: 9, startedAt: 1_000, deadlineAt: 61_000, status: 'active', completedAt: null },
       retryQuestionId: 7,
     }, fallback);
@@ -433,7 +521,12 @@ describe('learning logic', () => {
       lastPracticedAt: '2026-11-10T12:00:00.000Z',
       status: 'in-progress',
     });
-    expect(normalized.answeredQuestions).toEqual({ 'module-one::q1': 1, q1: 0 });
+    expect(normalized.answeredQuestions).toEqual({
+      'module-one::q1': 1,
+      q1: 0,
+      multi: [0, 2],
+      text: 'answer',
+    });
     expect(normalized.examSession).toBeNull();
     expect(normalized.retryQuestionId).toBeNull();
 

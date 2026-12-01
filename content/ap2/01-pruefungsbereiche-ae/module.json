@@ -1,0 +1,249 @@
+{
+  "moduleId": "ap2-01-pruefungsbereiche-ae",
+  "exam": "AP2",
+  "title": "AP2-Prüfungsbereiche Anwendungsentwicklung",
+  "difficulty": "mittel",
+  "status": "draft",
+  "tags": ["AP2", "FIAusbV", "Anwendungsentwicklung"],
+  "learningObjectives": [
+    "Die vier Prüfungsbereiche von Teil 2 der Abschlussprüfung benennen.",
+    "Die Aufgabenbereiche und Zeitvorgaben des Softwareprojekts erklären.",
+    "Die Inhalte der schriftlichen Prüfungsbereiche Softwareprodukt, Algorithmen sowie Wirtschafts- und Sozialkunde zuordnen.",
+    "Die Gewichtung der Prüfungsbereiche und grundlegende Bestehensbedingungen wiedergeben."
+  ],
+  "dependencies": [],
+  "sourceRefs": [
+    {
+      "sourceId": "FIAUSBV",
+      "quote": "Planen und Umsetzen eines Softwareprojektes",
+      "section": "§ 11",
+      "type": "official"
+    },
+    {
+      "sourceId": "FIAUSBV",
+      "quote": "Planen eines Softwareproduktes",
+      "section": "§ 11",
+      "type": "official"
+    },
+    {
+      "sourceId": "FIAUSBV",
+      "quote": "Entwicklung und Umsetzung von Algorithmen",
+      "section": "§ 11",
+      "type": "official"
+    },
+    {
+      "sourceId": "FIAUSBV",
+      "quote": "Wirtschafts- und Sozialkunde",
+      "section": "§ 11",
+      "type": "official"
+    }
+  ],
+  "sections": [
+    {
+      "id": "ap2-scope",
+      "type": "theory",
+      "title": "Prüfungsrahmen",
+      "content": "Teil 2 in der Fachrichtung Anwendungsentwicklung umfasst die im Ausbildungsrahmenplan genannten Kompetenzen sowie den dazu passenden Berufsschulstoff. Die FIAusbV führt vier Prüfungsbereiche auf: Softwareprojekt, Softwareprodukt, Algorithmen sowie Wirtschafts- und Sozialkunde.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Teil 2 der Abschlussprüfung erstreckt sich in der Fachrichtung Anwendungsentwicklung auf die im Ausbildungsrahmenplan genannten Fertigkeiten, Kenntnisse und Fähigkeiten",
+          "section": "§ 10 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "den im Berufsschulunterricht zu vermittelnden Lehrstoff, soweit er den im Ausbildungsrahmenplan genannten Fertigkeiten, Kenntnissen und Fähigkeiten entspricht",
+          "section": "§ 10 Absatz 1 Nummer 2",
+          "type": "official"
+        },
+        {
+          "sourceId": "BIBB-AP2-ANWENDUNGSENTWICKLUNG",
+          "quote": "Konzipieren und Umsetzen von kundenspezifischen Softwareanwendungen, Sicherstellen der Qualität von Softwareanwendungen",
+          "section": "Profil der beruflichen Handlungsfähigkeit",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "softwareprojekt",
+      "type": "theory",
+      "title": "Softwareprojekt",
+      "content": "Der Projektbereich umfasst Anforderungsanalyse, Planung und Wirtschaftlichkeitsbetrachtung, Umsetzung oder Anpassung einer Anwendung, Tests, Vorbereitung der Einführung und Dokumentation. Für Projektarbeit und praxisbezogene Dokumentation stehen höchstens 80 Stunden zur Verfügung. Präsentation und Fachgespräch dauern zusammen höchstens 30 Minuten; die Präsentation soll höchstens 15 Minuten dauern. PM² ist ein ergänzender Ansatz, keine vorgeschriebene IHK-Methode.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "kundenspezifische Anforderungen zu analysieren, eine Projektplanung durchzuführen, eine wirtschaftliche Betrachtung des Projektes vorzunehmen, eine Softwareanwendung zu erstellen oder anzupassen, die erstellte oder angepasste Softwareanwendung zu testen und ihre Einführung vorzubereiten und die Planung und Durchführung des Projektes anforderungsgerecht zu dokumentieren",
+          "section": "§ 12 Absatz 2",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Die Prüfungszeit beträgt für die betriebliche Projektarbeit und für die Dokumentation mit praxisbezogenen Unterlagen höchstens 80 Stunden.",
+          "section": "§ 12 Absatz 2",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Die Prüfungszeit beträgt insgesamt höchstens 30 Minuten. Die Präsentation soll höchstens 15 Minuten dauern.",
+          "section": "§ 12 Absatz 3",
+          "type": "official"
+        },
+        {
+          "sourceId": "EU-PM2-PROJECT-MANAGEMENT",
+          "quote": "The purpose of the PM² Project Management Methodology is to enable Organisations to deliver solutions and benefits to their stakeholders through the effective management of project work.",
+          "section": "PM²-PM Overview",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "softwareprodukt-qualitaet",
+      "type": "theory",
+      "title": "Softwareprodukt und Qualität",
+      "content": "Der Prüfungsbereich Softwareprodukt behandelt die Auswahl von Entwicklungsumgebungen und Bibliotheken, anwendungsgerechte Spezifikationen, ergonomische Bedienoberflächen und Qualitätskontrolle. ISTQB-Testgrundlagen, WCAG und OWASP ASVS vertiefen Testmethodik, Barrierefreiheit und Anwendungssicherheit; sie sind ergänzende Fachquellen, keine zusätzlichen IHK-Prüfungsvorschriften.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Entwicklungsumgebungen und -bibliotheken auszuwählen und einzusetzen",
+          "section": "§ 13 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Bedienoberflächen funktionsgerecht und ergonomisch zu konzipieren",
+          "section": "§ 13 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "ISTQB-CTFL-4",
+          "quote": "Testing Throughout the Software Development Lifecycle",
+          "section": "Content",
+          "type": "professional-syllabus"
+        },
+        {
+          "sourceId": "W3C-WCAG-22",
+          "quote": "Web Content Accessibility Guidelines (WCAG) 2.2 covers a wide range of recommendations for making web content more accessible.",
+          "section": "Abstract",
+          "type": "standard"
+        },
+        {
+          "sourceId": "OWASP-ASVS-5",
+          "quote": "A framework of security requirements for designing, developing and testing modern web applications and web services.",
+          "section": "Overview",
+          "type": "standard"
+        }
+      ]
+    },
+    {
+      "id": "algorithmen",
+      "type": "theory",
+      "title": "Algorithmen und Umsetzung",
+      "content": "Hier werden Codeverständnis, Programmierlogik, grafische Darstellung von Algorithmen, Testszenarien mit Testdaten sowie Datenabfragen geprüft. Die Aufgaben sind praxisbezogen und schriftlich zu bearbeiten; der Prüfungsbereich dauert 90 Minuten.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "einen Programmcode zu interpretieren und eine Lösung in einer Programmiersprache zu erstellen",
+          "section": "§ 14 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Algorithmen in eine Programmierlogik zu übertragen und grafisch darzustellen",
+          "section": "§ 14 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Testszenarien auszuwählen und Testdaten zu generieren",
+          "section": "§ 14 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Die Prüfungszeit beträgt 90 Minuten.",
+          "section": "§ 14 Absatz 3",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "it-sicherheit-datenschutz",
+      "type": "theory",
+      "title": "IT-Sicherheit und Datenschutz",
+      "content": "IT-Sicherheit und Datenschutz sind laut BIBB Teil der beruflichen Handlungsfähigkeit. Die DSGVO-Übersicht, das BDSG und OWASP ASVS ergänzen den Prüfungsrahmen um Datenschutz- und Anwendungssicherheitskontext; das BDSG gilt nicht pauschal für jede Verarbeitung gleich.",
+      "sourceRefs": [
+        {
+          "sourceId": "BIBB-AP2-ANWENDUNGSENTWICKLUNG",
+          "quote": "Umsetzen, Integrieren und Prüfen von Maßnahmen zur IT-Sicherheit und zum Datenschutz",
+          "section": "Profil der beruflichen Handlungsfähigkeit",
+          "type": "official"
+        },
+        {
+          "sourceId": "EU-COMMISSION-GDPR",
+          "quote": "Data protection is a fundamental right in the EU.",
+          "section": "Overview",
+          "type": "official"
+        },
+        {
+          "sourceId": "BDSG-2018",
+          "quote": "Die Verarbeitung personenbezogener Daten durch eine öffentliche Stelle ist zulässig, wenn sie zur Erfüllung der in der Zuständigkeit des Verantwortlichen liegenden Aufgabe oder in Ausübung öffentlicher Gewalt, die dem Verantwortlichen übertragen wurde, erforderlich ist.",
+          "section": "§ 3",
+          "type": "official"
+        },
+        {
+          "sourceId": "OWASP-ASVS-5",
+          "quote": "A framework of security requirements for designing, developing and testing modern web applications and web services.",
+          "section": "Overview",
+          "type": "standard"
+        }
+      ]
+    },
+    {
+      "id": "wiso",
+      "type": "theory",
+      "title": "Wirtschafts- und Sozialkunde",
+      "content": "Wirtschafts- und Sozialkunde prüft, ob allgemeine wirtschaftliche und gesellschaftliche Zusammenhänge der Berufs- und Arbeitswelt dargestellt und beurteilt werden können. Für dieses Themenfeld ist das Modul ein Einstieg; konkrete Rechts- und Wirtschaftsthemen benötigen eigene, jeweils passende Quellen.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "allgemeine wirtschaftliche und gesellschaftliche Zusammenhänge der Berufs- und Arbeitswelt darzustellen und zu beurteilen",
+          "section": "§ 15 Absatz 1",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "id": "gewichtung",
+      "type": "summary",
+      "title": "Gewichtung im Überblick",
+      "content": "In der Fachrichtung Anwendungsentwicklung entfallen 20 Prozent auf AP1, 50 Prozent auf das Softwareprojekt und je 10 Prozent auf Softwareprodukt, Algorithmen sowie Wirtschafts- und Sozialkunde. Für das Bestehen gelten zusätzlich Mindestanforderungen in Teil 2.",
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Einrichten eines IT-gestützten Arbeitsplatzes mit 20 Prozent",
+          "section": "§ 16 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Planen und Umsetzen eines Softwareprojektes mit 50 Prozent",
+          "section": "§ 16 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Wirtschafts- und Sozialkunde mit 10 Prozent",
+          "section": "§ 16 Absatz 1",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "im Ergebnis von Teil 2 mit mindestens „ausreichend“",
+          "section": "§ 16 Absatz 2 Nummer 2",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}

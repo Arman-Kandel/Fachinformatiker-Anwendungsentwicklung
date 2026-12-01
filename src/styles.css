@@ -687,6 +687,93 @@ button.icon-btn {
   overflow: hidden;
 }
 
+.answer-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #e8dbff;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.answer-choice input {
+  margin: 4px 0 0;
+  accent-color: var(--purple-bright);
+}
+
+.answer-choice .answer-key {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(173, 126, 255, 0.14);
+  color: var(--purple-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.answer-choice.correct {
+  border-color: var(--green);
+  background: rgba(74, 222, 128, 0.08);
+}
+
+.answer-choice.incorrect {
+  border-color: var(--red);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.short-answer-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.short-answer-controls input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+}
+
+.ordering-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ordering-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.ordering-list li > div {
+  display: flex;
+  gap: 6px;
+}
+
+.ordering-list button {
+  min-width: 34px;
+  padding: 4px 8px;
+}
+
 .answer-option span:first-child {
   width: 24px;
   height: 24px;

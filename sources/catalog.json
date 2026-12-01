@@ -8,7 +8,7 @@
       "status": "approved",
       "url": "https://www.gesetze-im-internet.de/fiausbv/BJNR025000020.html",
       "retrievedAt": "2026-11-10",
-      "reviewedAt": "2026-11-10",
+      "reviewedAt": "2026-12-01",
       "relevance": [
         "AP1",
         "AP2-Anwendungsentwicklung"
@@ -58,6 +58,138 @@
         {
           "section": "§ 8 Nummer 2",
           "quote": "soweit er den im Ausbildungsrahmenplan genannten Fertigkeiten, Kenntnissen und Fähigkeiten entspricht"
+        },
+        {
+          "section": "§ 10 Absatz 1",
+          "quote": "Teil 2 der Abschlussprüfung erstreckt sich in der Fachrichtung Anwendungsentwicklung auf die im Ausbildungsrahmenplan genannten Fertigkeiten, Kenntnisse und Fähigkeiten"
+        },
+        {
+          "section": "§ 10 Absatz 1 Nummer 2",
+          "quote": "den im Berufsschulunterricht zu vermittelnden Lehrstoff, soweit er den im Ausbildungsrahmenplan genannten Fertigkeiten, Kenntnissen und Fähigkeiten entspricht"
+        },
+        {
+          "section": "§ 11",
+          "quote": "Planen und Umsetzen eines Softwareprojektes"
+        },
+        {
+          "section": "§ 11",
+          "quote": "Planen eines Softwareproduktes"
+        },
+        {
+          "section": "§ 11",
+          "quote": "Entwicklung und Umsetzung von Algorithmen"
+        },
+        {
+          "section": "§ 11",
+          "quote": "Wirtschafts- und Sozialkunde"
+        },
+        {
+          "section": "§ 16 Absatz 1",
+          "quote": "Planen und Umsetzen eines Softwareprojektes mit 50 Prozent"
+        },
+        {
+          "section": "§ 16 Absatz 1",
+          "quote": "Planen eines Softwareproduktes mit 10 Prozent"
+        },
+        {
+          "section": "§ 16 Absatz 1",
+          "quote": "Entwicklung und Umsetzung von Algorithmen mit 10 Prozent"
+        },
+        {
+          "section": "§ 16 Absatz 1",
+          "quote": "Wirtschafts- und Sozialkunde mit 10 Prozent"
+        },
+        {
+          "section": "§ 12 Absatz 2",
+          "quote": "kundenspezifische Anforderungen zu analysieren, eine Projektplanung durchzuführen, eine wirtschaftliche Betrachtung des Projektes vorzunehmen"
+        },
+        {
+          "section": "§ 12 Absatz 2",
+          "quote": "eine Softwareanwendung zu erstellen oder anzupassen, die erstellte oder angepasste Softwareanwendung zu testen und ihre Einführung vorzubereiten"
+        },
+        {
+          "section": "§ 12 Absatz 3",
+          "quote": "die Arbeitsergebnisse adressatengerecht zu präsentieren"
+        },
+        {
+          "section": "§ 12 Absatz 2",
+          "quote": "Die Prüfungszeit beträgt für die betriebliche Projektarbeit und für die Dokumentation mit praxisbezogenen Unterlagen höchstens 80 Stunden."
+        },
+        {
+          "section": "§ 12 Absatz 2",
+          "quote": "kundenspezifische Anforderungen zu analysieren, eine Projektplanung durchzuführen, eine wirtschaftliche Betrachtung des Projektes vorzunehmen, eine Softwareanwendung zu erstellen oder anzupassen, die erstellte oder angepasste Softwareanwendung zu testen und ihre Einführung vorzubereiten und die Planung und Durchführung des Projektes anforderungsgerecht zu dokumentieren"
+        },
+        {
+          "section": "§ 12 Absatz 3",
+          "quote": "Die Prüfungszeit beträgt insgesamt höchstens 30 Minuten. Die Präsentation soll höchstens 15 Minuten dauern."
+        },
+        {
+          "section": "§ 13 Absatz 3",
+          "quote": "Die Prüfungszeit beträgt 90 Minuten."
+        },
+        {
+          "section": "§ 14 Absatz 3",
+          "quote": "Die Prüfungszeit beträgt 90 Minuten."
+        },
+        {
+          "section": "§ 15 Absatz 3",
+          "quote": "Die Prüfungszeit beträgt 60 Minuten."
+        },
+        {
+          "section": "§ 16 Absatz 1",
+          "quote": "Einrichten eines IT-gestützten Arbeitsplatzes mit 20 Prozent"
+        },
+        {
+          "section": "§ 16 Absatz 2 Nummer 1",
+          "quote": "im Gesamtergebnis von Teil 1 und Teil 2 mit mindestens „ausreichend“"
+        },
+        {
+          "section": "§ 16 Absatz 2 Nummer 2",
+          "quote": "im Ergebnis von Teil 2 mit mindestens „ausreichend“"
+        },
+        {
+          "section": "§ 16 Absatz 2 Nummer 3",
+          "quote": "in mindestens drei Prüfungsbereichen von Teil 2 mit mindestens „ausreichend“"
+        },
+        {
+          "section": "§ 16 Absatz 2 Nummer 4",
+          "quote": "in keinem Prüfungsbereich von Teil 2 mit „ungenügend“"
+        },
+        {
+          "section": "§ 13 Absatz 1",
+          "quote": "Entwicklungsumgebungen und -bibliotheken auszuwählen und einzusetzen"
+        },
+        {
+          "section": "§ 13 Absatz 1",
+          "quote": "Programmspezifikationen anwendungsgerecht festzulegen"
+        },
+        {
+          "section": "§ 13 Absatz 1",
+          "quote": "Bedienoberflächen funktionsgerecht und ergonomisch zu konzipieren"
+        },
+        {
+          "section": "§ 13 Absatz 1",
+          "quote": "Maßnahmen zur Qualitätskontrolle zu planen und durchzuführen"
+        },
+        {
+          "section": "§ 14 Absatz 1",
+          "quote": "einen Programmcode zu interpretieren und eine Lösung in einer Programmiersprache zu erstellen"
+        },
+        {
+          "section": "§ 14 Absatz 1",
+          "quote": "Algorithmen in eine Programmierlogik zu übertragen und grafisch darzustellen"
+        },
+        {
+          "section": "§ 14 Absatz 1",
+          "quote": "Testszenarien auszuwählen und Testdaten zu generieren"
+        },
+        {
+          "section": "§ 14 Absatz 1",
+          "quote": "Abfragen zur Gewinnung und Manipulation von Daten zu erstellen"
+        },
+        {
+          "section": "§ 15 Absatz 1",
+          "quote": "allgemeine wirtschaftliche und gesellschaftliche Zusammenhänge der Berufs- und Arbeitswelt darzustellen und zu beurteilen"
         }
       ]
     },
@@ -405,6 +537,209 @@
           "evidence": [
             {"section": "Introduction", "quote": "A directory is a hierarchical structure that stores information about objects on a network."},
             {"section": "Introduction", "quote": "A directory service, such as Active Directory Domain Services (AD DS), provides the methods for storing directory data and making this data available to network users and administrators."}
+          ]
+        },
+        {
+          "sourceId": "BIBB-AP2-ANWENDUNGSENTWICKLUNG",
+          "title": "Fachinformatiker/Fachinformatikerin – Fachrichtung Anwendungsentwicklung",
+          "publisher": "Bundesinstitut für Berufsbildung",
+          "type": "official-occupational-profile",
+          "status": "approved",
+          "url": "https://www.bibb.de/dienst/berufesuche/de/index_berufesuche.php/profile/apprenticeship/80000",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung"],
+          "notes": "Offizielles Berufsprofil mit Verweisen auf Ausbildungsordnung und KMK-Rahmenlehrplan.",
+          "evidence": [
+            {
+              "section": "Profil der beruflichen Handlungsfähigkeit",
+              "quote": "Konzipieren und Umsetzen von kundenspezifischen Softwareanwendungen, Sicherstellen der Qualität von Softwareanwendungen"
+            },
+            {
+              "section": "Profil der beruflichen Handlungsfähigkeit",
+              "quote": "Umsetzen, Integrieren und Prüfen von Maßnahmen zur IT-Sicherheit und zum Datenschutz"
+            },
+            {
+              "section": "Rechtsgrundlagen",
+              "quote": "Verordnung über die Berufsausbildung zum Fachinformatiker und zur Fachinformatikerin (Fachinformatikerausbildungsverordnung – FIAusbV)"
+            }
+          ]
+        },
+        {
+          "sourceId": "BIBB-FIAE-UMSETZUNGSHILFE",
+          "title": "Fachinformatiker/Fachinformatikerin – Umsetzungshilfe für die Ausbildungspraxis",
+          "publisher": "Bundesinstitut für Berufsbildung",
+          "type": "official-training-guide",
+          "status": "approved",
+          "url": "https://www.bibb.de/dienst/publikationen/de/16661",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung"],
+          "notes": "2020 veröffentlichte Umsetzungshilfe auf Basis der Ausbildungsordnung von 2020; CC BY-NC-ND 4.0, daher nur als Kontext und Prüfungsabgleich nutzen, keine Textübernahme oder Bearbeitung.",
+          "evidence": [
+            {
+              "section": "Abstract",
+              "quote": "Diese Publikation basiert auf der Verordnung vom 28. Februar 2020."
+            },
+            {
+              "section": "Abstract",
+              "quote": "Die Umsetzungshilfe erläutert die Neuerungen und hilft mit praxisnahen Beispiele zu den einzelnen Berufsbildpositionen, zu betrieblichen Projekten und Lernsituationen"
+            }
+          ]
+        },
+        {
+          "sourceId": "KMK-RAHMENLEHRPLAN-FIAE",
+          "title": "Rahmenlehrplan Fachinformatiker/Fachinformatikerin",
+          "publisher": "Kultusministerkonferenz",
+          "type": "official-curriculum",
+          "status": "approved",
+          "url": "https://www.kmk.org/service/servicebereich-berufliche-schulen/downloadbereich-rahmenlehrplaene?tx_fedownloads_single%5Baction%5D=forceDownload&tx_fedownloads_single%5Bcontroller%5D=Downloads&tx_fedownloads_single%5Bdownload%5D=45009&type=150",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung"],
+          "notes": "Offizieller KMK-Rahmenlehrplan, im BIBB-Berufsprofil verlinkt. PDF für die kompetenzbezogene curriculare Zuordnung.",
+          "evidence": []
+        },
+        {
+          "sourceId": "EU-COMMISSION-GDPR",
+          "title": "EU data protection law",
+          "publisher": "European Commission",
+          "type": "official-guidance",
+          "status": "approved",
+          "url": "https://commission.europa.eu/law/law-topic/data-protection/legal-framework-eu-data-protection_en",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung", "Datenschutz"],
+          "notes": "Official overview of the EU data protection framework, linking to GDPR Regulation (EU) 2016/679 on EUR-Lex.",
+          "evidence": [
+            {
+              "section": "Overview",
+              "quote": "Data protection is a fundamental right in the EU."
+            },
+            {
+              "section": "Legislation > The General Data Protection Regulation (GDPR)",
+              "quote": "Regulation (EU) 2016/679 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data."
+            }
+          ]
+        },
+        {
+          "sourceId": "BDSG-2018",
+          "title": "Bundesdatenschutzgesetz",
+          "publisher": "Bundesministerium der Justiz / Bundesamt für Justiz",
+          "type": "official-regulation",
+          "status": "approved",
+          "url": "https://www.gesetze-im-internet.de/bdsg_2018/",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung", "Datenschutz"],
+          "notes": "Nationaler Datenschutzrahmen als Ergänzung zur DSGVO; einzelne Vorschriften haben begrenzte Anwendungsbereiche.",
+          "evidence": [
+            {
+              "section": "§ 3",
+              "quote": "Die Verarbeitung personenbezogener Daten durch eine öffentliche Stelle ist zulässig, wenn sie zur Erfüllung der in der Zuständigkeit des Verantwortlichen liegenden Aufgabe oder in Ausübung öffentlicher Gewalt, die dem Verantwortlichen übertragen wurde, erforderlich ist."
+            }
+          ]
+        },
+        {
+          "sourceId": "ISTQB-CTFL-4",
+          "title": "Certified Tester Foundation Level (CTFL) v4.0",
+          "publisher": "International Software Testing Qualifications Board",
+          "type": "professional-syllabus",
+          "status": "approved",
+          "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung", "Qualitätssicherung"],
+          "notes": "Internationaler, praxisorientierter Test-Lehrplan; Ergänzung zur FIAusbV, nicht selbst IHK-Prüfungsordnung.",
+          "evidence": [
+            {
+              "section": "Content",
+              "quote": "Testing Throughout the Software Development Lifecycle"
+            },
+            {
+              "section": "Content",
+              "quote": "Test Analysis & Design"
+            },
+            {
+              "section": "Content",
+              "quote": "Defect Management"
+            }
+          ]
+        },
+        {
+          "sourceId": "EU-PM2-PROJECT-MANAGEMENT",
+          "title": "PM² Project Management Methodology",
+          "publisher": "European Commission",
+          "type": "official-methodology",
+          "status": "approved",
+          "url": "https://pm2.europa.eu/pm2-methodologies/pm2-project-management_en?prefLang=de",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung", "Projektmanagement"],
+          "notes": "Offene Projektmanagement-Methodik der Europäischen Kommission; ergänzende Best Practice, keine IHK-Vorgabe.",
+          "evidence": [
+            {
+              "section": "PM²-PM Overview",
+              "quote": "The purpose of the PM² Project Management Methodology is to enable Organisations to deliver solutions and benefits to their stakeholders through the effective management of project work."
+            },
+            {
+              "section": "PM²-PM Governance Model",
+              "quote": "It defines all project roles and their associated responsibilities."
+            }
+          ]
+        },
+        {
+          "sourceId": "OWASP-ASVS-5",
+          "title": "OWASP Application Security Verification Standard 5.0.0",
+          "publisher": "OWASP Foundation",
+          "type": "open-security-standard",
+          "status": "approved",
+          "url": "https://asvs.owasp.org/",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung", "Software-Sicherheit"],
+          "notes": "OWASP-Standard zur Planung, Entwicklung und Prüfung sicherer Webanwendungen und Webdienste; Version 5.0.0 wurde am 30. Mai 2025 veröffentlicht.",
+          "evidence": [
+            {
+              "section": "Overview",
+              "quote": "A framework of security requirements for designing, developing and testing modern web applications and web services."
+            }
+          ]
+        },
+        {
+          "sourceId": "IETF-RFC9110",
+          "title": "RFC 9110 - HTTP Semantics",
+          "publisher": "Internet Engineering Task Force",
+          "type": "internet-standard",
+          "status": "approved",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung", "Netzwerk", "Webentwicklung"],
+          "notes": "IETF Standards Track specification defining HTTP semantics.",
+          "evidence": [
+            {
+              "section": "Abstract",
+              "quote": "The Hypertext Transfer Protocol (HTTP) is a stateless application-level protocol for distributed, collaborative, hypertext information systems."
+            }
+          ]
+        },
+        {
+          "sourceId": "W3C-WCAG-22",
+          "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+          "publisher": "World Wide Web Consortium",
+          "type": "web-standard",
+          "status": "approved",
+          "url": "https://www.w3.org/TR/WCAG22/",
+          "retrievedAt": "2026-12-01",
+          "reviewedAt": "2026-12-01",
+          "relevance": ["AP2-Anwendungsentwicklung", "Softwareprodukt"],
+          "notes": "W3C Recommendation for web content accessibility; supplementary context for ergonomic interface design.",
+          "evidence": [
+            {
+              "section": "Abstract",
+              "quote": "Web Content Accessibility Guidelines (WCAG) 2.2 covers a wide range of recommendations for making web content more accessible."
+            }
           ]
         }
       ]

@@ -1,4 +1,4 @@
-import type { ExamSession, Module, ModuleOverview, ModuleProgress, Question, SourceRef, StudyAgendaItem } from '../types';
+import type { ExamSession, Module, ModuleOverview, ModuleProgress, Question, QuestionAnswer, SourceRef, StudyAgendaItem } from '../types';
 
 export type MasteryLevel = 'starter' | 'learning' | 'ready' | 'mastered';
 
@@ -49,15 +49,63 @@ export function getQuestionAnswerKey(moduleId: string, questionId: string): stri
   return `${moduleId}::${questionId}`;
 }
 
+export function getQuestionDisplayOrder(questionId: string, optionCount: number): number[] {
+  const order = Array.from({ length: Math.max(0, optionCount) }, (_, index) => index);
+  let seed = 0x811c9dc5;
+  for (const character of questionId) {
+    seed = Math.imul(seed ^ character.charCodeAt(0), 0x01000193);
+  }
+  if (seed === 0) seed = 1;
+
+  for (let index = order.length - 1; index > 0; index--) {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    const swapIndex = (seed >>> 0) % (index + 1);
+    [order[index], order[swapIndex]] = [order[swapIndex]!, order[index]!];
+  }
+
+  return order;
+}
+
+function sameNumberSequence(left: number[], right: number[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function normalizeShortAnswer(answer: string): string {
+  return answer.trim().normalize('NFKC').toLocaleLowerCase('de');
+}
+
+export function isQuestionAnswerCorrect(question: Question, answer: QuestionAnswer | undefined): boolean {
+  if (answer === undefined) return false;
+
+  switch (question.type) {
+    case undefined:
+    case 'single-choice':
+    case 'true-false':
+      return typeof answer === 'number' && answer === question.correctIndex;
+    case 'multiple-select':
+      return Array.isArray(answer)
+        && sameNumberSequence([...answer].sort((a, b) => a - b), [...question.correctIndices].sort((a, b) => a - b));
+    case 'short-answer':
+      return typeof answer === 'string'
+        && question.acceptedAnswers.some((accepted) => normalizeShortAnswer(accepted) === normalizeShortAnswer(answer));
+    case 'ordering':
+      return Array.isArray(answer) && sameNumberSequence(answer, question.correctOrder);
+    default:
+      throw new Error('Unsupported question type');
+  }
+}
+
 export function buildReviewQueue(
   questions: Question[],
-  answeredQuestions: Record<string, number>,
+  answeredQuestions: Record<string, QuestionAnswer>,
   moduleId: string,
 ): string[] {
   return questions
     .filter((question) => {
       const answer = answeredQuestions[getQuestionAnswerKey(moduleId, question.id)];
-      return answer !== undefined && answer !== question.correctIndex;
+      return answer !== undefined && !isQuestionAnswerCorrect(question, answer);
     })
     .map((question) => question.id);
 }
@@ -93,7 +141,7 @@ export function startExamSession(
 export function answerExamQuestion(
   session: ExamSession,
   questionId: string,
-  answerIndex: number,
+  answer: QuestionAnswer,
   answeredAt: number,
 ): ExamSession {
   if (session.status !== 'active') {
@@ -107,13 +155,12 @@ export function answerExamQuestion(
   if (
     session.questionIds[session.currentIndex] !== questionId
     || session.answers[questionId] !== undefined
-    || !Number.isInteger(answerIndex)
-    || answerIndex < 0
+    || !isValidQuestionAnswer(answer)
   ) {
     return session;
   }
 
-  const answers = { ...session.answers, [questionId]: answerIndex };
+  const answers = { ...session.answers, [questionId]: answer };
   const currentIndex = session.currentIndex + 1;
   const isComplete = currentIndex >= session.questionIds.length;
 
@@ -124,6 +171,12 @@ export function answerExamQuestion(
     status: isComplete ? 'completed' : 'active',
     completedAt: isComplete ? answeredAt : null,
   };
+}
+
+function isValidQuestionAnswer(answer: QuestionAnswer): boolean {
+  if (typeof answer === 'number') return Number.isSafeInteger(answer) && answer >= 0;
+  if (typeof answer === 'string') return answer.trim().length > 0;
+  return answer.every((value) => Number.isSafeInteger(value) && value >= 0);
 }
 
 export function expireExamSession(session: ExamSession, expiredAt: number): ExamSession {
@@ -146,7 +199,7 @@ export function getExamResult(session: ExamSession, questions: Question[]): { co
   const questionsById = new Map(questions.map((question) => [question.id, question]));
   const correct = session.questionIds.filter((questionId) => {
     const question = questionsById.get(questionId);
-    return question !== undefined && session.answers[questionId] === question.correctIndex;
+    return question !== undefined && isQuestionAnswerCorrect(question, session.answers[questionId]);
   }).length;
 
   return {
@@ -207,7 +260,7 @@ export function buildStudyAgenda(
   modules: Module[],
   questionIdsByModule: Record<string, string[]>,
   reviewQueues: Record<string, string[]>,
-  answeredQuestions: Record<string, number>,
+  answeredQuestions: Record<string, QuestionAnswer>,
   limit = 3,
   progressByModule: Record<string, ModuleProgress> = {},
 ): StudyAgendaItem[] {
@@ -287,14 +340,14 @@ export function reconcileModuleProgress(progress: ModuleProgress, totalQuestions
 
 export function updateModuleProgressForAnswer(
   progress: ModuleProgress,
-  previousAnswer: number | undefined,
-  nextAnswer: number,
-  correctIndex: number,
+  previousAnswer: QuestionAnswer | undefined,
+  nextAnswer: QuestionAnswer,
+  question: Question,
   lastPracticedAt: string,
 ): ModuleProgress {
   const seen = Math.min(progress.total, progress.seen + (previousAnswer === undefined ? 1 : 0));
-  const previousWasCorrect = previousAnswer === correctIndex;
-  const nextIsCorrect = nextAnswer === correctIndex;
+  const previousWasCorrect = isQuestionAnswerCorrect(question, previousAnswer);
+  const nextIsCorrect = isQuestionAnswerCorrect(question, nextAnswer);
   const correct = Math.max(0, Math.min(seen, progress.correct + Number(nextIsCorrect) - Number(previousWasCorrect)));
 
   return {

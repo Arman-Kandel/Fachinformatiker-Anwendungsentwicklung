@@ -26,14 +26,35 @@ export type Module = {
   sections: ModuleSection[];
 };
 
-export type Question = {
+type QuestionBase = {
   id: string;
   question: string;
-  options: string[];
-  correctIndex: number;
   explanation: string;
   sourceRefs: SourceRef[];
 };
+
+export type Question =
+  | (QuestionBase & {
+      type?: 'single-choice' | 'true-false';
+      options: string[];
+      correctIndex: number;
+    })
+  | (QuestionBase & {
+      type: 'multiple-select';
+      options: string[];
+      correctIndices: number[];
+    })
+  | (QuestionBase & {
+      type: 'short-answer';
+      acceptedAnswers: string[];
+    })
+  | (QuestionBase & {
+      type: 'ordering';
+      items: string[];
+      correctOrder: number[];
+    });
+
+export type QuestionAnswer = number | number[] | string;
 
 export type QuizSet = {
   quizId: string;
@@ -81,7 +102,7 @@ export type StudyAgendaItem = {
 export type ExamSession = {
   moduleId: string;
   questionIds: string[];
-  answers: Record<string, number>;
+  answers: Record<string, QuestionAnswer>;
   currentIndex: number;
   startedAt: number;
   deadlineAt: number;
@@ -96,7 +117,7 @@ export type AppState = {
   studySectionId: string | null;
   reviewQueue: Record<string, string[]>;
   moduleProgress: Record<string, ModuleProgress>;
-  answeredQuestions: Record<string, number>;
+  answeredQuestions: Record<string, QuestionAnswer>;
   examSession?: ExamSession | null;
   retryQuestionId?: string | null;
   lastUpdatedAt: string | null;

@@ -19,12 +19,14 @@ import {
   getMasteryLevel,
   getQuestionAnswerKey,
   getQuestionById,
+  getQuestionDisplayOrder,
+  isQuestionAnswerCorrect,
   reconcileModuleProgress,
   startExamSession,
   updateModuleProgressForAnswer,
   validateModule,
 } from './lib/learning';
-import type { AppState, ExamSession, Module, ModuleOverview, ModuleProgress, ModuleSummary, Question, StudyAgendaItem } from './types';
+import type { AppState, ExamSession, Module, ModuleOverview, ModuleProgress, ModuleSummary, Question, QuestionAnswer, StudyAgendaItem } from './types';
 
 const STORAGE_KEY = 'ihk-lernplattform-state-v1';
 const EXAM_SECONDS_PER_QUESTION = 90;
@@ -33,7 +35,7 @@ const MAX_EXAM_DURATION_SECONDS = 20 * 60;
 const MAX_STATE_IMPORT_BYTES = 1_000_000;
 const moduleCatalog = getModuleCatalog();
 const moduleIndex: ModuleSummary[] = getModuleIndex();
-const firstModule = moduleCatalog[0];
+const firstModule = moduleCatalog.find((module) => module.exam === 'AP2') ?? moduleCatalog[0];
 
 const defaultState: AppState = {
   resumeModuleId: firstModule?.moduleId ?? null,
@@ -60,6 +62,7 @@ let activeSortMode: 'relevanz' | 'schwierigkeit' | 'fortschritt' | 'alphabetisch
 let activeModuleFilter: 'alle' | 'hoch' | 'offen' = 'alle';
 let streak = 0;
 let xp = Number(localStorage.getItem('ihk-xp') || 0);
+const answerDrafts = new Map<string, number[]>();
 
 function safePercentWidth(value: number): number {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
@@ -223,6 +226,7 @@ function renderModuleCard(item: ModuleSummary): string {
   return `
     <button class="module-card ${active ? 'active' : ''}" type="button" data-module-id="${escapeHtml(item.moduleId)}">
       <div class="module-topline">
+        <span class="module-tag">${escapeHtml(item.exam)}</span>
         <span class="module-tag">${escapeHtml(item.difficulty)}</span>
         <span class="module-time">${escapeHtml(item.estimatedMinutes)} min</span>
         <span class="module-relevance relevance-${item.examRelevance}">
@@ -249,6 +253,8 @@ function getSortedModuleIndex(): ModuleSummary[] {
   const difficultyOrder: Record<string, number> = { schwer: 0, mittel: 1, leicht: 2 };
 
   return filtered.sort((left, right) => {
+    const examPriority = Number(right.exam === 'AP2') - Number(left.exam === 'AP2');
+    if (examPriority !== 0) return examPriority;
     if (activeSortMode === 'relevanz') {
       return relevanceOrder[left.examRelevance] - relevanceOrder[right.examRelevance]
         || left.title.localeCompare(right.title, 'de');
@@ -270,6 +276,133 @@ function getSortedModuleIndex(): ModuleSummary[] {
   });
 }
 
+function getAnswerDraftKey(mode: 'practice' | 'exam', moduleId: string, questionId: string): string {
+  return `${mode}:${moduleId}::${questionId}`;
+}
+
+function renderQuestionInputs(
+  question: Question,
+  moduleId: string,
+  mode: 'practice' | 'exam',
+  answer: QuestionAnswer | undefined,
+  locked: boolean,
+): string {
+  const questionId = escapeHtml(question.id);
+  const moduleKey = escapeHtml(moduleId);
+  const isExam = mode === 'exam';
+  const answerAttribute = isExam ? 'data-exam-answer' : 'data-answer-index';
+
+  switch (question.type) {
+    case undefined:
+    case 'single-choice':
+    case 'true-false':
+      return `
+        <div class="options-grid">
+          ${getQuestionDisplayOrder(question.id, question.options.length)
+            .map((optionIndex, displayIndex) => `
+              <button
+                type="button"
+                class="answer-option ${!isExam && answer !== undefined && optionIndex === question.correctIndex ? 'correct' : ''} ${!isExam && answer === optionIndex && answer !== question.correctIndex ? 'incorrect' : ''}"
+                ${answerAttribute}="${optionIndex}"
+                data-question-id="${questionId}"
+                ${locked ? 'disabled' : ''}
+              >
+                <span>${String.fromCharCode(65 + displayIndex)}</span>
+                <span>${escapeHtml(question.options[optionIndex] ?? '')}</span>
+              </button>
+            `)
+            .join('')}
+        </div>
+      `;
+    case 'multiple-select': {
+      const selectedIndices = Array.isArray(answer) ? answer : [];
+      return `
+        <div class="options-grid">
+          ${getQuestionDisplayOrder(question.id, question.options.length)
+            .map((optionIndex, displayIndex) => `
+              <label class="answer-choice ${!isExam && answer !== undefined && question.correctIndices.includes(optionIndex) ? 'correct' : ''} ${!isExam && answer !== undefined && selectedIndices.includes(optionIndex) && !question.correctIndices.includes(optionIndex) ? 'incorrect' : ''}">
+                <input type="checkbox" data-multiple-choice-index="${optionIndex}" ${selectedIndices.includes(optionIndex) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+                <span class="answer-key">${String.fromCharCode(65 + displayIndex)}</span>
+                <span>${escapeHtml(question.options[optionIndex] ?? '')}</span>
+              </label>
+            `)
+            .join('')}
+        </div>
+        <button type="button" class="primary" data-submit-answer="${mode}" data-question-id="${questionId}" data-module-id="${moduleKey}" ${locked ? 'disabled' : ''}>Antwort prüfen</button>
+      `;
+    }
+    case 'short-answer':
+      return `
+        <div class="short-answer-controls">
+          <input type="text" data-short-answer maxlength="200" value="${escapeHtml(typeof answer === 'string' ? answer : '')}" aria-label="Antwort eingeben" ${locked ? 'disabled' : ''}>
+          <button type="button" class="primary" data-submit-answer="${mode}" data-question-id="${questionId}" data-module-id="${moduleKey}" ${locked ? 'disabled' : ''}>Antwort prüfen</button>
+        </div>
+      `;
+    case 'ordering': {
+      const draftKey = getAnswerDraftKey(mode, moduleId, question.id);
+      const itemOrder = Array.isArray(answer)
+        ? answer
+        : answerDrafts.get(draftKey) ?? getQuestionDisplayOrder(question.id, question.items.length);
+      return `
+        <ol class="ordering-list">
+          ${itemOrder.map((itemIndex, position) => `
+            <li>
+              <span>${escapeHtml(question.items[itemIndex] ?? '')}</span>
+              <div>
+                <button type="button" data-order-move="${mode}" data-module-id="${moduleKey}" data-question-id="${questionId}" data-order-position="${position}" data-order-direction="-1" aria-label="Nach oben" ${locked || position === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" data-order-move="${mode}" data-module-id="${moduleKey}" data-question-id="${questionId}" data-order-position="${position}" data-order-direction="1" aria-label="Nach unten" ${locked || position === itemOrder.length - 1 ? 'disabled' : ''}>↓</button>
+              </div>
+            </li>
+          `).join('')}
+        </ol>
+        <button type="button" class="primary" data-submit-answer="${mode}" data-question-id="${questionId}" data-module-id="${moduleKey}" ${locked ? 'disabled' : ''}>Reihenfolge prüfen</button>
+      `;
+    }
+    default:
+      throw new Error('Unsupported question type');
+  }
+}
+
+function renderAnswerSummary(question: Question, answer: QuestionAnswer | undefined): string {
+  if (answer === undefined) return 'Keine Antwort';
+
+  switch (question.type) {
+    case undefined:
+    case 'single-choice':
+    case 'true-false':
+      return typeof answer === 'number' ? question.options[answer] ?? 'Ungültige Antwort' : 'Ungültige Antwort';
+    case 'multiple-select':
+      return Array.isArray(answer)
+        ? answer.map((index) => question.options[index] ?? 'Ungültige Auswahl').join(', ') || 'Keine Auswahl'
+        : 'Ungültige Antwort';
+    case 'short-answer':
+      return typeof answer === 'string' ? answer : 'Ungültige Antwort';
+    case 'ordering':
+      return Array.isArray(answer)
+        ? answer.map((index) => question.items[index] ?? 'Ungültige Position').join(' → ')
+        : 'Ungültige Antwort';
+    default:
+      throw new Error('Unsupported question type');
+  }
+}
+
+function renderCorrectAnswerSummary(question: Question): string {
+  switch (question.type) {
+    case undefined:
+    case 'single-choice':
+    case 'true-false':
+      return question.options[question.correctIndex] ?? '';
+    case 'multiple-select':
+      return question.correctIndices.map((index) => question.options[index] ?? '').join(', ');
+    case 'short-answer':
+      return question.acceptedAnswers[0] ?? '';
+    case 'ordering':
+      return question.correctOrder.map((index) => question.items[index] ?? '').join(' → ');
+    default:
+      throw new Error('Unsupported question type');
+  }
+}
+
 function renderQuestion(question: Question): string {
   const selectedModule = getSelectedModule();
   const currentQuiz = getCurrentQuiz();
@@ -278,7 +411,7 @@ function renderQuestion(question: Question): string {
   const isRetrying = state.retryQuestionId === question.id;
   const showResult = isAnswered && !isRetrying;
   const canRetry = (state.reviewQueue[selectedModule.moduleId] ?? []).includes(question.id);
-  const isCorrect = showResult && selectedAnswer === question.correctIndex;
+  const isCorrect = showResult && isQuestionAnswerCorrect(question, selectedAnswer);
 
   const currentIndex = currentQuiz.questions.findIndex((q) => q.id === question.id);
   const hasNextQuestion = currentIndex >= 0 && currentIndex < currentQuiz.questions.length - 1;
@@ -294,7 +427,7 @@ function renderQuestion(question: Question): string {
               const ans = state.answeredQuestions[ansKey];
               let statusClass = '';
               if (q.id === question.id) statusClass = 'active';
-              else if (ans !== undefined) statusClass = ans === q.correctIndex ? 'done' : 'wrong';
+              else if (ans !== undefined) statusClass = isQuestionAnswerCorrect(q, ans) ? 'done' : 'wrong';
               return `<span class="step-dot ${statusClass}"></span>`;
             })
             .join('')}
@@ -304,26 +437,7 @@ function renderQuestion(question: Question): string {
 
       <div class="question-box ${showResult ? (isCorrect ? 'celebrate-glow' : 'shake-animation') : ''}">
         <div class="question-prompt">${escapeHtml(question.question)}</div>
-        <div class="options-grid">
-          ${question.options
-            .map((option, index) => {
-              const optionCorrect = showResult && index === question.correctIndex;
-              const optionWrong = showResult && index === selectedAnswer && index !== question.correctIndex;
-              return `
-                <button
-                  type="button"
-                  class="answer-option ${optionCorrect ? 'correct' : ''} ${optionWrong ? 'incorrect' : ''}"
-                  data-answer-index="${index}"
-                  data-question-id="${escapeHtml(question.id)}"
-                  ${isAnswered && !isRetrying ? 'disabled' : ''}
-                >
-                  <span>${String.fromCharCode(65 + index)}</span>
-                  <span>${escapeHtml(option)}</span>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
+        ${renderQuestionInputs(question, selectedModule.moduleId, 'practice', isRetrying ? undefined : selectedAnswer, isAnswered && !isRetrying)}
 
         ${showResult ? `
           <div class="result-feedback-card ${isCorrect ? 'correct-feedback' : 'incorrect-feedback'}">
@@ -331,6 +445,7 @@ function renderQuestion(question: Question): string {
               <strong>${isCorrect ? '✨ Fantastisch! Richtig beantwortet' : '💡 Nicht ganz richtig'}</strong>
               ${isCorrect ? `<span class="pill" style="border-color: var(--green); color: var(--green);">+${50 * Math.max(1, streak)} XP</span>` : ''}
             </div>
+            ${!isCorrect ? `<p class="feedback-text">Deine Antwort: ${escapeHtml(renderAnswerSummary(question, selectedAnswer))}<br>Korrekt: ${escapeHtml(renderCorrectAnswerSummary(question))}</p>` : ''}
             <p class="feedback-text">${escapeHtml(question.explanation)}</p>
             <div class="feedback-actions">
               ${hasNextQuestion ? `<button type="button" class="primary" data-action="next-question">Nächste Frage →</button>` : ''}
@@ -394,18 +509,7 @@ function renderExamSession(session: ExamSession): string {
 
         <div class="question-box">
           <div class="question-prompt">${escapeHtml(question.question)}</div>
-          <div class="options-grid">
-            ${question.options
-              .map(
-                (option, index) => `
-                  <button type="button" class="answer-option" data-exam-answer="${index}">
-                    <span>${String.fromCharCode(65 + index)}</span>
-                    <span>${escapeHtml(option)}</span>
-                  </button>
-                `,
-              )
-              .join('')}
-          </div>
+          ${renderQuestionInputs(question, session.moduleId, 'exam', undefined, false)}
         </div>
       </div>
     `;
@@ -426,16 +530,16 @@ function renderExamSession(session: ExamSession): string {
           .map((questionId, index) => {
             const question = quiz.questions.find((item) => item.id === questionId);
             if (!question) return '';
-            const answerIndex = session.answers[questionId];
-            const isCorrect = answerIndex === question.correctIndex;
+            const answer = session.answers[questionId];
+            const isCorrect = isQuestionAnswerCorrect(question, answer);
             return `
               <div class="result-feedback-card ${isCorrect ? 'correct-feedback' : 'incorrect-feedback'}">
                 <div class="feedback-headline">
                   <strong>${index + 1}. ${escapeHtml(question.question)}</strong>
                   <span class="pill">${isCorrect ? 'Richtig' : 'Falsch'}</span>
                 </div>
-                <p class="feedback-text">Deine Antwort: ${escapeHtml(answerIndex === undefined ? 'Keine' : question.options[answerIndex] ?? '')}</p>
-                <p class="feedback-text" style="color: var(--green);">Korrekt: ${escapeHtml(question.options[question.correctIndex] ?? '')}</p>
+                <p class="feedback-text">Deine Antwort: ${escapeHtml(renderAnswerSummary(question, answer))}</p>
+                <p class="feedback-text" style="color: var(--green);">Korrekt: ${escapeHtml(renderCorrectAnswerSummary(question))}</p>
                 <p class="feedback-text">${escapeHtml(question.explanation)}</p>
               </div>
             `;
@@ -449,6 +553,101 @@ function renderExamSession(session: ExamSession): string {
 function saveCurrentState(): void {
   state.lastUpdatedAt = new Date().toISOString();
   saveAppState(STORAGE_KEY, state);
+}
+
+function readSubmittedAnswer(
+  question: Question,
+  root: Element,
+  mode: 'practice' | 'exam',
+  moduleId: string,
+): QuestionAnswer | null {
+  switch (question.type) {
+    case undefined:
+    case 'single-choice':
+    case 'true-false':
+      return null;
+    case 'multiple-select': {
+      const selected = [...root.querySelectorAll<HTMLInputElement>('[data-multiple-choice-index]')]
+        .filter((input) => input.checked)
+        .map((input) => Number(input.dataset['multipleChoiceIndex']));
+      return selected.length > 0 && selected.every(Number.isSafeInteger) ? selected : null;
+    }
+    case 'short-answer': {
+      const input = root.querySelector<HTMLInputElement>('[data-short-answer]');
+      const answer = input?.value.trim();
+      return answer ? answer : null;
+    }
+    case 'ordering':
+      return answerDrafts.get(getAnswerDraftKey(mode, moduleId, question.id))
+        ?? getQuestionDisplayOrder(question.id, question.items.length);
+    default:
+      throw new Error('Unsupported question type');
+  }
+}
+
+function savePracticeAnswer(question: Question, answer: QuestionAnswer, event?: Event): void {
+  const selectedModule = getSelectedModule();
+  const nextProgress = getCurrentProgress();
+  const answerKey = getQuestionAnswerKey(selectedModule.moduleId, question.id);
+  const previousAnswer = state.answeredQuestions[answerKey];
+  const isRetry = state.retryQuestionId === question.id;
+  if (previousAnswer !== undefined && !isRetry) return;
+
+  const isCorrect = isQuestionAnswerCorrect(question, answer);
+  state.answeredQuestions[answerKey] = answer;
+  state.retryQuestionId = null;
+  answerDrafts.delete(getAnswerDraftKey('practice', selectedModule.moduleId, question.id));
+
+  const moduleReviewQueue = state.reviewQueue[selectedModule.moduleId] ?? [];
+  const nextReviewQueue = moduleReviewQueue.filter((id) => id !== question.id);
+
+  if (!isCorrect) {
+    nextReviewQueue.push(question.id);
+    streak = 0;
+    sound.playWrong();
+  } else {
+    streak++;
+    const gain = 50 * streak;
+    xp += gain;
+    localStorage.setItem('ihk-xp', String(xp));
+    sound.playSuccess(streak);
+
+    const mouseEvent = event instanceof MouseEvent ? event : null;
+    const originX = mouseEvent?.clientX || window.innerWidth / 2;
+    const originY = mouseEvent?.clientY || window.innerHeight / 2;
+    confetti.burst(originX, originY, 35);
+    triggerRewardPill(`+${gain} XP! ${streak > 1 ? `🔥 ${streak}x STREAK` : '🎯'}`, originX, originY);
+  }
+
+  state.reviewQueue[selectedModule.moduleId] = [...new Set(nextReviewQueue)];
+  state.moduleProgress[selectedModule.moduleId] = updateModuleProgressForAnswer(
+    nextProgress,
+    previousAnswer,
+    answer,
+    question,
+    new Date().toISOString(),
+  );
+
+  saveCurrentState();
+  render();
+}
+
+function saveExamAnswer(session: ExamSession, question: Question, answer: QuestionAnswer): void {
+  const updatedSession = answerExamQuestion(session, question.id, answer, Date.now());
+  state.examSession = updatedSession;
+  answerDrafts.delete(getAnswerDraftKey('exam', session.moduleId, question.id));
+  saveCurrentState();
+
+  if (updatedSession.status === 'completed') {
+    const quiz = getQuizByModuleId(session.moduleId);
+    const result = quiz ? getExamResult(updatedSession, quiz.questions) : null;
+    if (result && result.percent >= 60) {
+      sound.playFanfare();
+      confetti.burst(window.innerWidth / 2, window.innerHeight * 0.4, 70);
+      showToast(`Prüfung mit ${result.percent}% bestanden! 🏆`);
+    }
+  }
+  render();
 }
 
 async function restoreStateFromFile(file: File): Promise<void> {
@@ -861,55 +1060,12 @@ function render(): void {
     button.addEventListener('click', (e) => {
       const questionId = button.getAttribute('data-question-id');
       const answerIndex = Number(button.getAttribute('data-answer-index'));
-      if (!questionId || Number.isNaN(answerIndex)) return;
+      if (!questionId || !Number.isSafeInteger(answerIndex)) return;
 
       const currentQuiz = getCurrentQuiz();
       const currentQuestion = getQuestionById(currentQuiz.questions, questionId);
       if (!currentQuestion) return;
-
-      const selectedModule = getSelectedModule();
-      const nextProgress = getCurrentProgress();
-      const answerKey = getQuestionAnswerKey(selectedModule.moduleId, questionId);
-      const previousAnswer = state.answeredQuestions[answerKey];
-      const isRetry = state.retryQuestionId === questionId;
-      if (previousAnswer !== undefined && !isRetry) return;
-
-      const isCorrect = answerIndex === currentQuestion.correctIndex;
-      state.answeredQuestions[answerKey] = answerIndex;
-      state.retryQuestionId = null;
-
-      const moduleReviewQueue = state.reviewQueue[selectedModule.moduleId] ?? [];
-      const nextReviewQueue = moduleReviewQueue.filter((id) => id !== questionId);
-
-      if (!isCorrect) {
-        nextReviewQueue.push(questionId);
-        streak = 0;
-        sound.playWrong();
-      } else {
-        streak++;
-        const gain = 50 * streak;
-        xp += gain;
-        localStorage.setItem('ihk-xp', String(xp));
-        sound.playSuccess(streak);
-
-        const mouseEvent = e as MouseEvent;
-        const originX = mouseEvent.clientX || window.innerWidth / 2;
-        const originY = mouseEvent.clientY || window.innerHeight / 2;
-        confetti.burst(originX, originY, 35);
-        triggerRewardPill(`+${gain} XP! ${streak > 1 ? `🔥 ${streak}x STREAK` : '🎯'}`, originX, originY);
-      }
-
-      state.reviewQueue[selectedModule.moduleId] = [...new Set(nextReviewQueue)];
-      state.moduleProgress[selectedModule.moduleId] = updateModuleProgressForAnswer(
-        nextProgress,
-        previousAnswer,
-        answerIndex,
-        currentQuestion.correctIndex,
-        new Date().toISOString(),
-      );
-
-      saveCurrentState();
-      render();
+      savePracticeAnswer(currentQuestion, answerIndex, e);
     });
   });
 
@@ -955,22 +1111,64 @@ function render(): void {
       const session = state.examSession;
       const questionId = session?.questionIds[session.currentIndex];
       const answerIndex = Number(button.getAttribute('data-exam-answer'));
-      if (!session || !questionId || Number.isNaN(answerIndex)) return;
+      if (!session || !questionId || !Number.isSafeInteger(answerIndex)) return;
+      const question = getQuizByModuleId(session.moduleId)?.questions.find((item) => item.id === questionId);
+      if (!question) return;
+      sound.playClick();
+      saveExamAnswer(session, question, answerIndex);
+    });
+  });
+
+  document.querySelectorAll('[data-submit-answer]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const mode = button.getAttribute('data-submit-answer');
+      const questionId = button.getAttribute('data-question-id');
+      const moduleId = button.getAttribute('data-module-id');
+      const questionBox = button.closest('.question-box');
+      if ((mode !== 'practice' && mode !== 'exam') || !questionId || !moduleId || !questionBox) return;
+
+      const question = getQuizByModuleId(moduleId)?.questions.find((item) => item.id === questionId);
+      if (!question) return;
+
+      const answer = readSubmittedAnswer(question, questionBox, mode, moduleId);
+      if (answer === null) {
+        showToast(question.type === 'short-answer' ? 'Bitte gib eine Antwort ein.' : 'Bitte wähle mindestens eine Antwort aus.');
+        return;
+      }
 
       sound.playClick();
-      const updatedSession = answerExamQuestion(session, questionId, answerIndex, Date.now());
-      state.examSession = updatedSession;
-      saveCurrentState();
-
-      if (updatedSession.status === 'completed') {
-        const quiz = getQuizByModuleId(session.moduleId);
-        const result = quiz ? getExamResult(updatedSession, quiz.questions) : null;
-        if (result && result.percent >= 60) {
-          sound.playFanfare();
-          confetti.burst(window.innerWidth / 2, window.innerHeight * 0.4, 70);
-          showToast(`Prüfung mit ${result.percent}% bestanden! 🏆`);
-        }
+      if (mode === 'practice') {
+        if (getSelectedModule().moduleId !== moduleId) return;
+        savePracticeAnswer(question, answer);
+      } else {
+        const session = state.examSession;
+        if (!session || session.moduleId !== moduleId || session.questionIds[session.currentIndex] !== questionId) return;
+        saveExamAnswer(session, question, answer);
       }
+    });
+  });
+
+  document.querySelectorAll('[data-order-move]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const mode = button.getAttribute('data-order-move');
+      const moduleId = button.getAttribute('data-module-id');
+      const questionId = button.getAttribute('data-question-id');
+      const position = Number(button.getAttribute('data-order-position'));
+      const direction = Number(button.getAttribute('data-order-direction'));
+      if ((mode !== 'practice' && mode !== 'exam') || !moduleId || !questionId
+        || !Number.isSafeInteger(position) || (direction !== -1 && direction !== 1)) return;
+
+      if (mode === 'practice' && getSelectedModule().moduleId !== moduleId) return;
+      if (mode === 'exam' && state.examSession?.moduleId !== moduleId) return;
+      const question = getQuizByModuleId(moduleId)?.questions.find((item) => item.id === questionId);
+      if (!question || question.type !== 'ordering') return;
+
+      const draftKey = getAnswerDraftKey(mode, moduleId, questionId);
+      const order = [...(answerDrafts.get(draftKey) ?? getQuestionDisplayOrder(questionId, question.items.length))];
+      const targetPosition = position + direction;
+      if (targetPosition < 0 || targetPosition >= order.length) return;
+      [order[position], order[targetPosition]] = [order[targetPosition]!, order[position]!];
+      answerDrafts.set(draftKey, order);
       render();
     });
   });

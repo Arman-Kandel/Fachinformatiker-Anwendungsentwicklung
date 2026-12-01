@@ -2,6 +2,16 @@
 
 > **Wichtig für Agents:** Bei jeder Anpassung am Codebase muss diese Datei um die vorgenommenen Änderungen ergänzt werden.
 
+## [0.2.3] - 2026-12-01
+### Hinzugefügt
+- AP2-Quellen zu FIAusbV §§ 10–16, BIBB/KMK, Datenschutz, Testmethodik, Projektmanagement, Anwendungssicherheit, HTTP und Barrierefreiheit ergänzt.
+- AP2-Überblicksmodul für Anwendungsentwicklung mit 12 quellenbelegten Fragen und offiziellen Prüfungszeiten, Gewichtungen und Bestehensbedingungen.
+- Neue Quiztypen: Richtig/Falsch, Mehrfachauswahl, Freitext und Reihenfolge; Lern- und Prüfungssimulation unterstützen alle Typen.
+
+### Verbessert
+- Antwortoptionen werden pro Frage stabil durchmischt; gespeicherte Antworten bleiben an den ursprünglichen Antwortwert gebunden und werden nicht invalidiert.
+- Persistenz akzeptiert zusätzlich Listen- und Textantworten, ohne bestehende numerische Lernstände oder den Export zu verwerfen.
+
 ## [0.2.2] - 2026-12-01
 ### Hinzugefügt
 - AP1-Recherche-Skill für verifizierte, eigenständig formulierte Lerninhalte und kurze Quellenbelege.

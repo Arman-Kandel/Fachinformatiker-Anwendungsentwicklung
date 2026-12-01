@@ -1,0 +1,26 @@
+{
+  "exam": "AP2",
+  "modules": [
+    {
+      "moduleId": "ap2-01-pruefungsbereiche-ae",
+      "title": "AP2-Prüfungsbereiche Anwendungsentwicklung",
+      "difficulty": "mittel",
+      "examRelevance": "hoch",
+      "estimatedMinutes": 25,
+      "sourceRefs": [
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Planen und Umsetzen eines Softwareprojektes",
+          "section": "§ 11",
+          "type": "official"
+        },
+        {
+          "sourceId": "FIAUSBV",
+          "quote": "Wirtschafts- und Sozialkunde",
+          "section": "§ 11",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { AppState, ExamSession, ModuleProgress } from '../../types';
+import type { AppState, ExamSession, ModuleProgress, QuestionAnswer } from '../../types';
 
 const STORAGE_VERSION = 1;
 const EXPORT_FORMAT = 'ihk-lernplattform-state';
@@ -39,12 +39,22 @@ function normalizeStringRecord(value: unknown, fallback: Record<string, string[]
   ]));
 }
 
-function normalizeNumberRecord(value: unknown, fallback: Record<string, number>): Record<string, number> {
+function normalizeQuestionAnswer(value: unknown): QuestionAnswer | null {
+  const number = nonNegativeInteger(value);
+  if (number !== null) return number;
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value) && value.every((entry) => nonNegativeInteger(entry) !== null)) {
+    return value.filter((entry): entry is number => nonNegativeInteger(entry) !== null);
+  }
+  return null;
+}
+
+function normalizeAnswerRecord(value: unknown, fallback: Record<string, QuestionAnswer>): Record<string, QuestionAnswer> {
   if (!isRecord(value)) return fallback;
 
   return Object.fromEntries(Object.entries(value).flatMap(([key, entry]) => {
-    const number = nonNegativeInteger(entry);
-    return number === null ? [] : [[key, number]];
+    const answer = normalizeQuestionAnswer(entry);
+    return answer === null ? [] : [[key, answer]];
   }));
 }
 
@@ -103,7 +113,7 @@ function normalizeExamSession(value: unknown): ExamSession | null {
     return null;
   }
 
-  const answers = normalizeNumberRecord(value['answers'], {});
+  const answers = normalizeAnswerRecord(value['answers'], {});
   const validAnswers = Object.fromEntries(Object.entries(answers).filter(([questionId]) => questionIds.includes(questionId)));
 
   return {
@@ -132,7 +142,7 @@ export function normalizeAppState(value: unknown, fallback: AppState): AppState 
     studySectionId: nullableString('studySectionId', fallback.studySectionId),
     reviewQueue: normalizeStringRecord(record['reviewQueue'], fallback.reviewQueue),
     moduleProgress: normalizeProgressRecord(record['moduleProgress'], fallback.moduleProgress),
-    answeredQuestions: normalizeNumberRecord(record['answeredQuestions'], fallback.answeredQuestions),
+    answeredQuestions: normalizeAnswerRecord(record['answeredQuestions'], fallback.answeredQuestions),
     examSession: normalizeExamSession(record['examSession']),
     retryQuestionId: nullableString('retryQuestionId', fallback.retryQuestionId ?? null),
     lastUpdatedAt: nullableString('lastUpdatedAt', fallback.lastUpdatedAt),

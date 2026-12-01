@@ -1,0 +1,184 @@
+{
+  "quizId": "ap2-01-pruefungsbereiche-ae-quiz",
+  "title": "AP2-Prüfungsbereiche – Quiz",
+  "questions": [
+    {
+      "id": "ap2-01-ae-q1",
+      "type": "single-choice",
+      "question": "Welche vier Prüfungsbereiche nennt § 11 FIAusbV für Teil 2 in der Fachrichtung Anwendungsentwicklung?",
+      "options": [
+        "Softwareprojekt, Softwareprodukt, Algorithmen sowie Wirtschafts- und Sozialkunde",
+        "Hardware, Netzwerke, Datenbanken und Datenschutz",
+        "AP1, Präsentation, Fachgespräch und Praxisbericht",
+        "Projektmanagement, SQL, IT-Sicherheit und Marketing"
+      ],
+      "correctIndex": 0,
+      "explanation": "§ 11 nennt genau diese vier Prüfungsbereiche.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "Planen und Umsetzen eines Softwareprojektes", "section": "§ 11", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Planen eines Softwareproduktes", "section": "§ 11", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Entwicklung und Umsetzung von Algorithmen", "section": "§ 11", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Wirtschafts- und Sozialkunde", "section": "§ 11", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q2",
+      "type": "multiple-select",
+      "question": "Welche Aufgaben gehören laut § 12 zum betrieblichen Softwareprojekt? Wähle alle passenden Antworten.",
+      "options": [
+        "Kundenspezifische Anforderungen analysieren",
+        "Eine beliebige Programmiersprache für alle Betriebe vorschreiben",
+        "Das Projekt planen und wirtschaftlich betrachten",
+        "Die Anwendung testen und ihre Einführung vorbereiten",
+        "Die IHK-Prüfungsordnung selbst ändern"
+      ],
+      "correctIndices": [0, 2, 3],
+      "explanation": "§ 12 umfasst Analyse, Planung, Wirtschaftlichkeitsbetrachtung, Umsetzung oder Anpassung, Test, Einführungsvorbereitung und Dokumentation.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "kundenspezifische Anforderungen zu analysieren, eine Projektplanung durchzuführen, eine wirtschaftliche Betrachtung des Projektes vorzunehmen", "section": "§ 12 Absatz 2", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "eine Softwareanwendung zu erstellen oder anzupassen, die erstellte oder angepasste Softwareanwendung zu testen und ihre Einführung vorzubereiten", "section": "§ 12 Absatz 2", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q3",
+      "type": "ordering",
+      "question": "Ordne die Projektaufgaben in der Reihenfolge, in der § 12 sie aufführt.",
+      "items": [
+        "Kundenspezifische Anforderungen analysieren",
+        "Projektplanung durchführen",
+        "Wirtschaftlichkeit betrachten",
+        "Softwareanwendung erstellen oder anpassen",
+        "Software testen und Einführung vorbereiten",
+        "Projektplanung und Durchführung dokumentieren"
+      ],
+      "correctOrder": [0, 1, 2, 3, 4, 5],
+      "explanation": "Die Reihenfolge folgt der Aufgabenliste in § 12 Absatz 2.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "kundenspezifische Anforderungen zu analysieren, eine Projektplanung durchzuführen, eine wirtschaftliche Betrachtung des Projektes vorzunehmen, eine Softwareanwendung zu erstellen oder anzupassen, die erstellte oder angepasste Softwareanwendung zu testen und ihre Einführung vorzubereiten und die Planung und Durchführung des Projektes anforderungsgerecht zu dokumentieren", "section": "§ 12 Absatz 2", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q4",
+      "type": "short-answer",
+      "question": "Wie viele Stunden beträgt die Höchstzeit für betriebliche Projektarbeit und praxisbezogene Dokumentation zusammen?",
+      "acceptedAnswers": ["80", "80 Stunden", "höchstens 80 Stunden"],
+      "explanation": "§ 12 Absatz 2 setzt für Projektarbeit und Dokumentation zusammen eine Obergrenze von 80 Stunden.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "Die Prüfungszeit beträgt für die betriebliche Projektarbeit und für die Dokumentation mit praxisbezogenen Unterlagen höchstens 80 Stunden.", "section": "§ 12 Absatz 2", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q5",
+      "type": "true-false",
+      "question": "Die Präsentation der betrieblichen Projektarbeit soll höchstens 15 Minuten dauern.",
+      "options": ["Richtig", "Falsch"],
+      "correctIndex": 0,
+      "explanation": "Die Präsentation soll laut § 12 Absatz 3 höchstens 15 Minuten dauern; Präsentation und Fachgespräch dauern insgesamt höchstens 30 Minuten.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "Die Prüfungszeit beträgt insgesamt höchstens 30 Minuten. Die Präsentation soll höchstens 15 Minuten dauern.", "section": "§ 12 Absatz 3", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q6",
+      "type": "multiple-select",
+      "question": "Welche Inhalte gehören zum Prüfungsbereich „Planen eines Softwareproduktes“?",
+      "options": [
+        "Entwicklungsumgebungen und Bibliotheken auswählen und einsetzen",
+        "Programmspezifikationen anwendungsgerecht festlegen",
+        "Bedienoberflächen funktionsgerecht und ergonomisch konzipieren",
+        "Maßnahmen zur Qualitätskontrolle planen und durchführen",
+        "Eine bestimmte Programmiersprache für alle Prüflinge verpflichtend machen"
+      ],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "Die ersten vier Punkte sind in § 13 Absatz 1 als nachzuweisende Fähigkeiten genannt.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "Entwicklungsumgebungen und -bibliotheken auszuwählen und einzusetzen", "section": "§ 13 Absatz 1", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Programmspezifikationen anwendungsgerecht festzulegen", "section": "§ 13 Absatz 1", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Bedienoberflächen funktionsgerecht und ergonomisch zu konzipieren", "section": "§ 13 Absatz 1", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Maßnahmen zur Qualitätskontrolle zu planen und durchzuführen", "section": "§ 13 Absatz 1", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q7",
+      "type": "short-answer",
+      "question": "Wie lange dauert der schriftliche Prüfungsbereich „Planen eines Softwareproduktes“?",
+      "acceptedAnswers": ["90", "90 Minuten"],
+      "explanation": "§ 13 Absatz 3 legt eine Prüfungszeit von 90 Minuten fest.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "Die Prüfungszeit beträgt 90 Minuten.", "section": "§ 13 Absatz 3", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q8",
+      "type": "true-false",
+      "question": "Im Prüfungsbereich Algorithmen muss der Prüfling unter anderem Programmcode interpretieren und eine Lösung in einer Programmiersprache erstellen können.",
+      "options": ["Richtig", "Falsch"],
+      "correctIndex": 0,
+      "explanation": "Diese Fähigkeit steht ausdrücklich in § 14 Absatz 1.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "einen Programmcode zu interpretieren und eine Lösung in einer Programmiersprache zu erstellen", "section": "§ 14 Absatz 1", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q9",
+      "type": "multiple-select",
+      "question": "Welche Fähigkeiten führt § 14 für den Prüfungsbereich Algorithmen auf?",
+      "options": [
+        "Programmcode interpretieren und eine Lösung erstellen",
+        "Algorithmen in Programmierlogik übertragen und grafisch darstellen",
+        "Testszenarien auswählen und Testdaten generieren",
+        "Abfragen zur Gewinnung und Manipulation von Daten erstellen",
+        "Präsentationen ausschließlich mit Folienanimationen gestalten"
+      ],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "Die ersten vier Auswahlmöglichkeiten entsprechen den in § 14 Absatz 1 genannten Anforderungen.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "einen Programmcode zu interpretieren und eine Lösung in einer Programmiersprache zu erstellen", "section": "§ 14 Absatz 1", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Algorithmen in eine Programmierlogik zu übertragen und grafisch darzustellen", "section": "§ 14 Absatz 1", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Testszenarien auszuwählen und Testdaten zu generieren", "section": "§ 14 Absatz 1", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "Abfragen zur Gewinnung und Manipulation von Daten zu erstellen", "section": "§ 14 Absatz 1", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q10",
+      "type": "short-answer",
+      "question": "Wie viele Minuten dauert der Prüfungsbereich Wirtschafts- und Sozialkunde?",
+      "acceptedAnswers": ["60", "60 Minuten"],
+      "explanation": "§ 15 Absatz 3 legt eine Prüfungszeit von 60 Minuten fest.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "Die Prüfungszeit beträgt 60 Minuten.", "section": "§ 15 Absatz 3", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q11",
+      "type": "single-choice",
+      "question": "Welcher Anteil der Abschlussprüfung entfällt auf „Planen und Umsetzen eines Softwareprojektes“?",
+      "options": ["20 Prozent", "30 Prozent", "50 Prozent", "70 Prozent"],
+      "correctIndex": 2,
+      "explanation": "§ 16 Absatz 1 gewichtet diesen Prüfungsbereich mit 50 Prozent.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "Planen und Umsetzen eines Softwareprojektes mit 50 Prozent", "section": "§ 16 Absatz 1", "type": "official" }
+      ]
+    },
+    {
+      "id": "ap2-01-ae-q12",
+      "type": "multiple-select",
+      "question": "Welche Bedingungen nennt § 16 Absatz 2 für das Bestehen? Wähle alle passenden Aussagen.",
+      "options": [
+        "Das Gesamtergebnis aus Teil 1 und Teil 2 muss mindestens „ausreichend“ sein.",
+        "Das Ergebnis von Teil 2 muss mindestens „ausreichend“ sein.",
+        "In mindestens drei Prüfungsbereichen von Teil 2 muss mindestens „ausreichend“ erreicht werden.",
+        "Kein Prüfungsbereich von Teil 2 darf mit „ungenügend“ bewertet sein.",
+        "Jeder Prüfungsbereich von Teil 2 muss mindestens 70 Prozent erreichen."
+      ],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "§ 16 Absatz 2 nennt die ersten vier Bedingungen; die Verordnung verlangt keine pauschale 70-Prozent-Grenze je Bereich.",
+      "sourceRefs": [
+        { "sourceId": "FIAUSBV", "quote": "im Gesamtergebnis von Teil 1 und Teil 2 mit mindestens „ausreichend“", "section": "§ 16 Absatz 2 Nummer 1", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "im Ergebnis von Teil 2 mit mindestens „ausreichend“", "section": "§ 16 Absatz 2 Nummer 2", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "in mindestens drei Prüfungsbereichen von Teil 2 mit mindestens „ausreichend“", "section": "§ 16 Absatz 2 Nummer 3", "type": "official" },
+        { "sourceId": "FIAUSBV", "quote": "in keinem Prüfungsbereich von Teil 2 mit „ungenügend“", "section": "§ 16 Absatz 2 Nummer 4", "type": "official" }
+      ]
+    }
+  ]
+}

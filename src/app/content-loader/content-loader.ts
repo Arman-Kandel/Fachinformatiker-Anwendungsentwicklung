@@ -1,12 +1,13 @@
 import type { Module, ModuleSummary, QuizSet } from '../../types';
 import ap1IndexData from '../../../content/ap1/index.json';
+import ap2IndexData from '../../../content/ap2/index.json';
 import sourceCatalogData from '../../../sources/catalog.json';
 
-const moduleFiles = import.meta.glob<Module>('../../../content/ap1/*/module.json', {
+const moduleFiles = import.meta.glob<Module>('../../../content/{ap1,ap2}/*/module.json', {
   eager: true,
   import: 'default',
 });
-const quizFiles = import.meta.glob<QuizSet>('../../../content/ap1/*/quiz.json', {
+const quizFiles = import.meta.glob<QuizSet>('../../../content/{ap1,ap2}/*/quiz.json', {
   eager: true,
   import: 'default',
 });
@@ -22,22 +23,25 @@ const quizCatalog: Record<string, QuizSet> = Object.fromEntries(moduleEntries.ma
 
 type ModuleIndexEntry = typeof ap1IndexData.modules[number];
 type ExamRelevance = ModuleSummary['examRelevance'];
+const examIndexData = [ap1IndexData, ap2IndexData];
 
 function isExamRelevance(value: string): value is ExamRelevance {
   return value === 'hoch' || value === 'mittel' || value === 'niedrig';
 }
 
-const moduleIndex: ModuleSummary[] = ap1IndexData.modules.map((entry: ModuleIndexEntry) => {
-  if (!isExamRelevance(entry.examRelevance)) {
-    throw new Error(`Ungültige Prüfungsrelevanz für Modul ${entry.moduleId}`);
-  }
+const moduleIndex: ModuleSummary[] = examIndexData.flatMap((examData) =>
+  examData.modules.map((entry: ModuleIndexEntry) => {
+    if (!isExamRelevance(entry.examRelevance)) {
+      throw new Error(`Ungültige Prüfungsrelevanz für Modul ${entry.moduleId}`);
+    }
 
-  return {
-    ...entry,
-    exam: ap1IndexData.exam,
-    examRelevance: entry.examRelevance,
-  };
-});
+    return {
+      ...entry,
+      exam: examData.exam,
+      examRelevance: entry.examRelevance,
+    };
+  })
+);
 
 export function getModuleCatalog(): Module[] {
   return moduleCatalog;
