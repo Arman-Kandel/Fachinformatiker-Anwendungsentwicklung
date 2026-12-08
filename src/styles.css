@@ -2133,7 +2133,7 @@ button.primary:hover:not(:disabled) {
   top: 0;
   left: 8px;
   z-index: 20;
-  display: none;
+  display: flex;
   width: min(420px, calc(100vw - 16px));
   max-height: min(70dvh, 560px);
   flex-direction: column;
@@ -2145,6 +2145,11 @@ button.primary:hover:not(:disabled) {
   background: #fff;
   box-shadow: var(--shadow);
   color: #172b45;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  visibility: hidden;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
 }
 
 .menu-popover::before {
@@ -2160,10 +2165,12 @@ button.primary:hover:not(:disabled) {
   transform: translateX(-50%);
 }
 
-.menu-segment-container:hover .menu-popover,
-.menu-segment-container:focus-within .menu-popover,
 .menu-segment-container.is-open .menu-popover {
-  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .menu-popover-title {

@@ -2,6 +2,10 @@
 
 > **Wichtig für Agents:** Bei jeder Anpassung am Codebase muss diese Datei um die vorgenommenen Änderungen ergänzt werden.
 
+## [0.2.8] - 2026-12-08
+### Verbessert
+- Hover-Menüs öffnen mit kurzer Intent-Verzögerung, schließen verzögert beim Wechsel zur Fläche und unterstützen Tastaturfokus, Escape mit Fokus-Rückgabe, Außenklick sowie Touch-Toggle ohne komplettes Neurendern.
+
 ## [0.2.7] - 2026-12-08
 ### Verbessert
 - Untermenüs erscheinen unter dem zugehörigen Farbsegment und werden an den Viewportrand angepasst; Segmentfarben bleiben durch gleichmäßige Abstände getrennt.

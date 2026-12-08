@@ -207,6 +207,9 @@ let activeStageTab: 'quiz' | 'theory' | 'sources' = 'quiz';
 let activeSortMode: 'relevanz' | 'schwierigkeit' | 'fortschritt' | 'alphabetisch' = 'relevanz';
 let activeModuleFilter: 'alle' | 'hoch' | 'offen' = 'alle';
 let activeMenuSection: MenuSection | null = null;
+let menuOpenTimer: number | null = null;
+let menuCloseTimer: number | null = null;
+let restoringMenuFocus = false;
 let streak = 0;
 let xp = state.xp ?? defaultState.xp ?? 0;
 const answerDrafts = new Map<string, QuestionAnswer>();
@@ -242,7 +245,75 @@ function positionOpenMenuPopovers(): void {
   });
 }
 
+function clearMenuOpenTimer(): void {
+  if (menuOpenTimer === null) return;
+  window.clearTimeout(menuOpenTimer);
+  menuOpenTimer = null;
+}
+
+function clearMenuCloseTimer(): void {
+  if (menuCloseTimer === null) return;
+  window.clearTimeout(menuCloseTimer);
+  menuCloseTimer = null;
+}
+
+function clearMenuTimers(): void {
+  clearMenuOpenTimer();
+  clearMenuCloseTimer();
+}
+
+function setActiveMenuSection(section: MenuSection | null): void {
+  activeMenuSection = section;
+  app.querySelectorAll<HTMLButtonElement>('[data-menu-section]').forEach((button) => {
+    const isOpen = button.dataset['menuSection'] === section;
+    button.setAttribute('aria-expanded', String(isOpen));
+    button.parentElement?.classList.toggle('is-open', isOpen);
+    if (isOpen) positionMenuPopover(button);
+  });
+}
+
+function scheduleMenuOpen(section: MenuSection): void {
+  clearMenuCloseTimer();
+  if (activeMenuSection === section) return;
+  clearMenuOpenTimer();
+  menuOpenTimer = window.setTimeout(() => {
+    menuOpenTimer = null;
+    setActiveMenuSection(section);
+  }, 100);
+}
+
+function scheduleMenuClose(): void {
+  clearMenuOpenTimer();
+  clearMenuCloseTimer();
+  if (activeMenuSection === null) return;
+
+  menuCloseTimer = window.setTimeout(() => {
+    menuCloseTimer = null;
+    if (app.querySelector('.menu-segment-container:hover, .menu-segment-container:focus-within')) return;
+    setActiveMenuSection(null);
+  }, 220);
+}
+
 window.addEventListener('resize', positionOpenMenuPopovers);
+document.addEventListener('pointerdown', (event) => {
+  const menuBar = app.querySelector('.menu-bar');
+  if (event.target instanceof Node && menuBar?.contains(event.target)) return;
+  clearMenuTimers();
+  setActiveMenuSection(null);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || activeMenuSection === null) return;
+  const activeSection = activeMenuSection;
+  const trigger = Array.from(app.querySelectorAll<HTMLButtonElement>('[data-menu-section]'))
+    .find((button) => button.dataset['menuSection'] === activeSection);
+  clearMenuTimers();
+  setActiveMenuSection(null);
+  if (trigger && document.activeElement !== trigger) {
+    restoringMenuFocus = true;
+    trigger.focus();
+    restoringMenuFocus = false;
+  }
+});
 
 function transitionUi(event: UiFlowEvent): boolean {
   const nextState = transitionUiFlow(uiFlowState, event);
@@ -958,6 +1029,7 @@ function downloadCurrentState(): void {
 }
 
 function render(): void {
+  clearMenuTimers();
   if (examTimer !== null) {
     window.clearInterval(examTimer);
     examTimer = null;
@@ -1083,6 +1155,7 @@ function render(): void {
             data-menu-section="${id}"
             aria-label="${escapeHtml(label)}"
             aria-controls="menu-${id}"
+            aria-haspopup="true"
             aria-expanded="${activeMenuSection === id}"
             title="${escapeHtml(label)}"
             ${menuDisabled ? 'disabled' : ''}
@@ -1241,32 +1314,47 @@ function render(): void {
 
   // Attach Event Listeners
   app.querySelectorAll<HTMLButtonElement>('[data-menu-section]').forEach((button) => {
-    button.addEventListener('pointerenter', () => positionMenuPopover(button));
-    button.addEventListener('focus', () => positionMenuPopover(button));
+    const menuSection = MENU_SECTIONS.find((item) => item.id === button.dataset['menuSection']);
+    const container = button.parentElement;
+    if (!menuSection || !container) return;
+    const popover = container.querySelector<HTMLElement>('.menu-popover');
+    if (!popover || button.disabled) return;
+
+    container.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      scheduleMenuOpen(menuSection.id);
+    });
+    container.addEventListener('pointerleave', (event) => {
+      if (event.relatedTarget instanceof Node && container.contains(event.relatedTarget)) return;
+      scheduleMenuClose();
+    });
+    container.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && container.contains(event.relatedTarget)) return;
+      scheduleMenuClose();
+    });
+
+    popover.addEventListener('pointerenter', clearMenuCloseTimer);
+    popover.addEventListener('pointerleave', (event) => {
+      if (event.relatedTarget instanceof Node && container.contains(event.relatedTarget)) return;
+      scheduleMenuClose();
+    });
+    button.addEventListener('focus', () => {
+      if (restoringMenuFocus) return;
+      if (window.matchMedia('(hover: none)').matches) return;
+      clearMenuTimers();
+      setActiveMenuSection(menuSection.id);
+    });
     button.addEventListener('click', () => {
-      const menuSection = MENU_SECTIONS.find((item) => item.id === button.getAttribute('data-menu-section'));
-      if (!menuSection || !transitionUi('change-menu')) return;
+      if (!transitionUi('change-menu')) return;
       sound.playClick();
       if (window.matchMedia('(hover: none)').matches) {
-        activeMenuSection = activeMenuSection === menuSection.id ? null : menuSection.id;
-        render();
+        setActiveMenuSection(activeMenuSection === menuSection.id ? null : menuSection.id);
+      } else if (activeMenuSection !== menuSection.id) {
+        clearMenuTimers();
+        setActiveMenuSection(menuSection.id);
       }
     });
   });
-
-  const pageHeader = app.querySelector<HTMLElement>('.page-header');
-  if (pageHeader) {
-    pageHeader.addEventListener('pointerleave', (event) => {
-      const relatedTarget = event.relatedTarget;
-      if (window.matchMedia('(hover: none)').matches) return;
-      if (relatedTarget instanceof Node && pageHeader.contains(relatedTarget)) return;
-      const shouldRender = activeMenuSection !== null;
-      activeMenuSection = null;
-      const focusedElement = document.activeElement;
-      if (focusedElement instanceof HTMLElement && pageHeader.contains(focusedElement)) focusedElement.blur();
-      if (shouldRender) render();
-    });
-  }
 
   app.querySelector<HTMLSelectElement>('[data-sort-mode]')?.addEventListener('change', (event) => {
     const select = event.currentTarget;
