@@ -211,6 +211,39 @@ let streak = 0;
 let xp = state.xp ?? defaultState.xp ?? 0;
 const answerDrafts = new Map<string, QuestionAnswer>();
 
+function positionMenuPopover(button: HTMLButtonElement): void {
+  const popover = button.parentElement?.querySelector<HTMLElement>('.menu-popover');
+  if (!popover) return;
+
+  const anchor = button.getBoundingClientRect();
+  const popoverWidth = Math.max(0, Math.min(420, window.innerWidth - 16));
+  const left = Math.max(
+    8,
+    Math.min(anchor.left + (anchor.width - popoverWidth) / 2, window.innerWidth - popoverWidth - 8),
+  );
+  const anchorOffset = Math.max(
+    8,
+    Math.min(anchor.left + anchor.width / 2 - left, popoverWidth - 8),
+  );
+  const accent = window.getComputedStyle(button).getPropertyValue('--menu-segment-color').trim();
+
+  popover.style.width = `${popoverWidth}px`;
+  popover.style.left = `${left}px`;
+  popover.style.top = `${anchor.bottom + 4}px`;
+  popover.style.setProperty('--menu-popover-anchor', `${anchorOffset}px`);
+  if (accent) popover.style.setProperty('--menu-popover-accent', accent);
+}
+
+function positionOpenMenuPopovers(): void {
+  app.querySelectorAll<HTMLButtonElement>('[data-menu-section]').forEach((button) => {
+    if (button.parentElement?.matches(':hover, :focus-within, .is-open')) {
+      positionMenuPopover(button);
+    }
+  });
+}
+
+window.addEventListener('resize', positionOpenMenuPopovers);
+
 function transitionUi(event: UiFlowEvent): boolean {
   const nextState = transitionUiFlow(uiFlowState, event);
   if (!nextState) return false;
@@ -1204,8 +1237,12 @@ function render(): void {
     </div>
   `;
 
+  positionOpenMenuPopovers();
+
   // Attach Event Listeners
   app.querySelectorAll<HTMLButtonElement>('[data-menu-section]').forEach((button) => {
+    button.addEventListener('pointerenter', () => positionMenuPopover(button));
+    button.addEventListener('focus', () => positionMenuPopover(button));
     button.addEventListener('click', () => {
       const menuSection = MENU_SECTIONS.find((item) => item.id === button.getAttribute('data-menu-section'));
       if (!menuSection || !transitionUi('change-menu')) return;

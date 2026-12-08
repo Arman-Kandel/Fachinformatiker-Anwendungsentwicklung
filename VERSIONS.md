@@ -2,6 +2,10 @@
 
 > **Wichtig für Agents:** Bei jeder Anpassung am Codebase muss diese Datei um die vorgenommenen Änderungen ergänzt werden.
 
+## [0.2.7] - 2026-12-08
+### Verbessert
+- Untermenüs erscheinen unter dem zugehörigen Farbsegment und werden an den Viewportrand angepasst; Segmentfarben bleiben durch gleichmäßige Abstände getrennt.
+
 ## [0.2.6] - 2026-12-08
 ### Verbessert
 - Antwortoptionen sind linksbündig; mobile Bereichs-Tabs und Fortschrittsmarkierungen bleiben einzeilig und bei Bedarf horizontal scrollbar.
