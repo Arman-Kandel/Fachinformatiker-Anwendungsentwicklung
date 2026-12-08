@@ -2,6 +2,24 @@
 
 > **Wichtig für Agents:** Bei jeder Anpassung am Codebase muss diese Datei um die vorgenommenen Änderungen ergänzt werden.
 
+## [0.2.6] - 2026-12-08
+### Verbessert
+- Antwortoptionen sind linksbündig; mobile Bereichs-Tabs und Fortschrittsmarkierungen bleiben einzeilig und bei Bedarf horizontal scrollbar.
+
+## [0.2.5] - 2026-12-08
+### Verbessert
+- Eine einzige, 4 px hohe, farbsegmentierte Hover-Navigationsleiste ersetzt Branding, Header-Aktionen und Sidebar; die jeweiligen Untermenüs klappen nach unten auf.
+- Mobile Ansichten erhalten dynamische Viewport-Höhen, größere Touch-Ziele und angepasste Prüfungs-, Quiz- und Einstellungsbereiche.
+
+## [0.2.4] - 2026-12-08
+### Behoben
+- Ungültige gespeicherte Modul-, Fragen- und Abschnittsreferenzen werden mit dem aktuellen Inhalt abgeglichen, damit der Lernfluss nicht auf einer nicht navigierbaren Frage hängen bleibt.
+- XP werden im App-State mitgeführt und bei Export, Import und Reset konsistent behandelt; flüchtiger Speicher wird sichtbar kenntlich gemacht.
+- Prüfungswiederherstellung validiert Antwortwerte und verwirft doppelte Fragen-IDs, statt den Fragenindex unbemerkt zu verschieben.
+- Schnelltest und Modulauswahl führen zur nächsten unbeantworteten Frage; Import und Reset setzen nur sitzungsbezogene UI-Drafts zurück.
+- Modul-Klicks sind auf Modul-Karten begrenzt, damit Mehrfachauswahl-Inputs keine Modulwechsel auslösen; Prüfungsnavigation ist gegen versehentlichen Wechsel/Neustart gesperrt.
+- Freitext- und Mehrfachauswahl-Entwürfe bleiben bei UI-Rendern erhalten; Wiederholungsaktionen öffnen die Frage direkt im Antwortmodus und abgeschlossene Module erhalten einen klaren nächsten Schritt.
+
 ## [0.2.3] - 2026-12-01
 ### Hinzugefügt
 - AP2-Quellen zu FIAusbV §§ 10–16, BIBB/KMK, Datenschutz, Testmethodik, Projektmanagement, Anwendungssicherheit, HTTP und Barrierefreiheit ergänzt.

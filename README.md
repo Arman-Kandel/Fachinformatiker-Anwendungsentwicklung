@@ -9,6 +9,7 @@ https://arman-kandel.github.io/Fachinformatiker-Anwendungsentwicklung/
 - modulare Lernpfade für AP1 und AP2
 - lokale, browser-basierte Persistenz ohne Backend
 - JSON-Export und validierter Import des lokalen Lernstands
+- XP werden zusammen mit dem Lernstand gespeichert und exportiert; nicht mehr verfügbare oder ungültige Antworten werden beim Laden abgeglichen
 - Quellenbelege je Lernmodul und Frage
 - gemischte Antwortreihenfolge sowie Single-Choice, Richtig/Falsch, Mehrfachauswahl, Freitext und Sortieraufgaben
 - Wiederholungs-Queue für falsch beantwortete Fragen

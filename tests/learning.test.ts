@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { getApprovedSourceUrl, getModuleById, getModuleCatalog, getModuleIndex, getQuizByModuleId } from '../src/app/content-loader/content-loader';
-import { loadAppState, normalizeAppState, parseAppStateExport, saveAppState, serializeAppState } from '../src/app/storage/local-store';
+import { isMemoryFallbackActive, loadAppState, normalizeAppState, parseAppStateExport, removeAppState, saveAppState, serializeAppState } from '../src/app/storage/local-store';
 import { escapeHtml } from '../src/lib/html';
-import { answerExamQuestion, buildExamDeck, buildModuleOverview, buildModuleProgress, buildReviewQueue, buildStudyAgenda, computeAccuracy, expireExamSession, getExamRemainingSeconds, getExamResult, getMasteryLevel, getQuestionAnswerKey, getQuestionDisplayOrder, isQuestionAnswerCorrect, reconcileModuleProgress, startExamSession, updateModuleProgressForAnswer, validateModule } from '../src/lib/learning';
-import type { AppState, Module } from '../src/types';
+import { answerExamQuestion, buildExamDeck, buildModuleOverview, buildModuleProgress, buildReviewQueue, buildStudyAgenda, computeAccuracy, expireExamSession, getExamRemainingSeconds, getExamResult, getMasteryLevel, getQuestionAnswerKey, getQuestionDisplayOrder, isAnswerValidForQuestion, isQuestionAnswerCorrect, reconcileModuleProgress, startExamSession, updateModuleProgressForAnswer, validateModule } from '../src/lib/learning';
+import type { AppState, Module, Question } from '../src/types';
 import sourceCatalog from '../sources/catalog.json';
 
 describe('learning logic', () => {
@@ -99,7 +99,7 @@ describe('learning logic', () => {
   });
 
   it('evaluates multi-select, short-answer, and ordering responses', () => {
-    expect(isQuestionAnswerCorrect({
+    const multiQuestion: Question = {
       id: 'multi',
       type: 'multiple-select',
       question: 'Choose both',
@@ -107,7 +107,11 @@ describe('learning logic', () => {
       correctIndices: [0, 2],
       explanation: '',
       sourceRefs: [],
-    }, [2, 0])).toBe(true);
+    };
+    expect(isQuestionAnswerCorrect(multiQuestion, [2, 0])).toBe(true);
+    expect(isAnswerValidForQuestion(multiQuestion, [2, 0])).toBe(true);
+    expect(isAnswerValidForQuestion(multiQuestion, [0, 0])).toBe(false);
+    expect(isAnswerValidForQuestion(multiQuestion, [0, 3])).toBe(false);
     expect(isQuestionAnswerCorrect({
       id: 'text',
       type: 'short-answer',
@@ -287,6 +291,19 @@ describe('learning logic', () => {
     ])).toEqual({ correct: 2, total: 3, percent: 67 });
   });
 
+  it('skips restored answers after the current exam question', () => {
+    const started = startExamSession('module-one', ['q1', 'q2', 'q3'], 1_000, 60);
+    expect(started).not.toBeNull();
+    if (!started) return;
+
+    const resumed = { ...started, answers: { q2: 1 } };
+    const next = answerExamQuestion(resumed, 'q1', 0, 2_000);
+
+    expect(next.currentIndex).toBe(2);
+    expect(next.status).toBe('active');
+    expect(next.answers).toEqual({ q1: 0, q2: 1 });
+  });
+
   it('scores composite answers in exam sessions', () => {
     const questions = [
       {
@@ -428,11 +445,59 @@ describe('learning logic', () => {
       ...fallback,
       selectedModuleId: 'ap1-01-datenmodellierung',
       answeredQuestions: { 'ap1-01-datenmodellierung::q1': 1 },
+      xp: 125,
     };
     const exported = serializeAppState(state, '2026-11-10T12:00:00.000Z');
 
     expect(parseAppStateExport(exported, fallback)).toEqual(state);
     expect(parseAppStateExport('{"format":"unknown","version":1,"data":{}}', fallback)).toBeNull();
+  });
+
+  it('preserves legacy XP through normalization and rejects duplicate exam question ids', () => {
+    const fallback: AppState = {
+      resumeModuleId: null,
+      currentQuestionId: null,
+      selectedModuleId: null,
+      studySectionId: null,
+      reviewQueue: {},
+      moduleProgress: {},
+      answeredQuestions: {},
+      examSession: null,
+      retryQuestionId: null,
+      xp: 275,
+      lastUpdatedAt: null,
+    };
+
+    expect(normalizeAppState({ selectedModuleId: 'module-one' }, fallback).xp).toBe(275);
+    expect(normalizeAppState({
+      examSession: {
+        moduleId: 'module-one',
+        questionIds: ['q1', 'q1', 'q2'],
+        answers: {},
+        currentIndex: 1,
+        startedAt: 1_000,
+        deadlineAt: 61_000,
+        status: 'active',
+        completedAt: null,
+      },
+    }, fallback).examSession).toBeNull();
+    expect(parseAppStateExport(JSON.stringify({
+      format: 'ihk-lernplattform-state',
+      version: 1,
+      data: {
+        ...fallback,
+        examSession: {
+          moduleId: 'module-one',
+          questionIds: ['q1', 'q1', 'q2'],
+          answers: {},
+          currentIndex: 1,
+          startedAt: 1_000,
+          deadlineAt: 61_000,
+          status: 'active',
+          completedAt: null,
+        },
+      },
+    }), fallback)).toBeNull();
   });
 
   it('uses the memory fallback when browser storage access is blocked', () => {
@@ -478,7 +543,51 @@ describe('learning logic', () => {
       });
       saveAppState(failingOperationsKey, { ...fallback, selectedModuleId: 'module-two' });
       expect(loadAppState(failingOperationsKey, fallback, normalizeAppState).selectedModuleId).toBe('module-two');
+      expect(isMemoryFallbackActive()).toBe(true);
     } finally {
+      if (descriptor) {
+        Object.defineProperty(globalThis, 'localStorage', descriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, 'localStorage');
+      }
+    }
+  });
+
+  it('does not overwrite learner data from an unsupported local storage version', () => {
+    const key = 'unsupported-version-state';
+    const fallback: AppState = {
+      resumeModuleId: null,
+      currentQuestionId: null,
+      selectedModuleId: null,
+      studySectionId: null,
+      reviewQueue: {},
+      moduleProgress: {},
+      answeredQuestions: {},
+      examSession: null,
+      retryQuestionId: null,
+      lastUpdatedAt: null,
+    };
+    const values = new Map<string, string>();
+    const raw = JSON.stringify({ version: 99, data: { selectedModuleId: 'future-module' } });
+    values.set(key, raw);
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+
+    try {
+      Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: {
+          getItem: (storageKey: string) => values.get(storageKey) ?? null,
+          setItem: (storageKey: string, value: string) => values.set(storageKey, value),
+          removeItem: (storageKey: string) => values.delete(storageKey),
+        },
+      });
+
+      expect(loadAppState(key, fallback, normalizeAppState)).toEqual(fallback);
+      saveAppState(key, { ...fallback, selectedModuleId: 'module-one' });
+      expect(values.get(key)).toBe(raw);
+      expect(isMemoryFallbackActive()).toBe(true);
+    } finally {
+      removeAppState(key);
       if (descriptor) {
         Object.defineProperty(globalThis, 'localStorage', descriptor);
       } else {

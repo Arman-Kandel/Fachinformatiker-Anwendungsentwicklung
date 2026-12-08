@@ -76,6 +76,32 @@ function normalizeShortAnswer(answer: string): string {
   return answer.trim().normalize('NFKC').toLocaleLowerCase('de');
 }
 
+export function isAnswerValidForQuestion(question: Question, answer: QuestionAnswer): boolean {
+  const isValidIndex = (index: number, length: number): boolean =>
+    Number.isSafeInteger(index) && index >= 0 && index < length;
+
+  switch (question.type) {
+    case undefined:
+    case 'single-choice':
+    case 'true-false':
+      return typeof answer === 'number' && isValidIndex(answer, question.options.length);
+    case 'multiple-select':
+      return Array.isArray(answer)
+        && answer.length > 0
+        && new Set(answer).size === answer.length
+        && answer.every((index) => isValidIndex(index, question.options.length));
+    case 'short-answer':
+      return typeof answer === 'string' && answer.trim().length > 0;
+    case 'ordering':
+      return Array.isArray(answer)
+        && answer.length === question.items.length
+        && new Set(answer).size === answer.length
+        && answer.every((index) => isValidIndex(index, question.items.length));
+    default:
+      return false;
+  }
+}
+
 export function isQuestionAnswerCorrect(question: Question, answer: QuestionAnswer | undefined): boolean {
   if (answer === undefined) return false;
 
@@ -161,7 +187,8 @@ export function answerExamQuestion(
   }
 
   const answers = { ...session.answers, [questionId]: answer };
-  const currentIndex = session.currentIndex + 1;
+  const nextUnansweredIndex = session.questionIds.findIndex((nextQuestionId) => answers[nextQuestionId] === undefined);
+  const currentIndex = nextUnansweredIndex < 0 ? session.questionIds.length : nextUnansweredIndex;
   const isComplete = currentIndex >= session.questionIds.length;
 
   return {

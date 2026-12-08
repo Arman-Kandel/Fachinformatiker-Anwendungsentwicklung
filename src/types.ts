@@ -120,5 +120,6 @@ export type AppState = {
   answeredQuestions: Record<string, QuestionAnswer>;
   examSession?: ExamSession | null;
   retryQuestionId?: string | null;
+  xp?: number;
   lastUpdatedAt: string | null;
 };

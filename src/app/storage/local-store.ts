@@ -5,6 +5,8 @@ const EXPORT_FORMAT = 'ihk-lernplattform-state';
 const EXPORT_VERSION = 1;
 
 const memoryStore = new Map<string, string>();
+const unsupportedStorageKeys = new Set<string>();
+let memoryFallbackActive = false;
 
 type StoredPayload<T> = {
   version: number;
@@ -93,6 +95,7 @@ function normalizeExamSession(value: unknown): ExamSession | null {
   if (!isRecord(value) || !isString(value['moduleId']) || !Array.isArray(value['questionIds'])) return null;
 
   const questionIds = [...new Set(value['questionIds'].filter(isString))];
+  if (questionIds.length !== value['questionIds'].length) return null;
   const currentIndex = nonNegativeInteger(value['currentIndex']);
   const startedAt = finiteTimestamp(value['startedAt']);
   const deadlineAt = finiteTimestamp(value['deadlineAt']);
@@ -130,6 +133,7 @@ function normalizeExamSession(value: unknown): ExamSession | null {
 
 export function normalizeAppState(value: unknown, fallback: AppState): AppState {
   const record = isRecord(value) ? value : {};
+  const xp = nonNegativeInteger(record['xp']);
   const nullableString = (key: string, defaultValue: string | null): string | null => {
     const entry = record[key];
     return entry === null || isString(entry) ? entry : defaultValue;
@@ -145,6 +149,7 @@ export function normalizeAppState(value: unknown, fallback: AppState): AppState 
     answeredQuestions: normalizeAnswerRecord(record['answeredQuestions'], fallback.answeredQuestions),
     examSession: normalizeExamSession(record['examSession']),
     retryQuestionId: nullableString('retryQuestionId', fallback.retryQuestionId ?? null),
+    ...(xp !== null || fallback.xp !== undefined ? { xp: xp ?? fallback.xp } : {}),
     lastUpdatedAt: nullableString('lastUpdatedAt', fallback.lastUpdatedAt),
   };
 }
@@ -165,13 +170,25 @@ export function parseAppStateExport(raw: string, fallback: AppState): AppState |
       return null;
     }
 
-    return normalizeAppState(parsed['data'], fallback);
+    const data = parsed['data'];
+    const normalized = normalizeAppState(data, fallback);
+    if (
+      isRecord(data)
+      && 'examSession' in data
+      && data['examSession'] !== null
+      && normalized.examSession === null
+    ) {
+      return null;
+    }
+
+    return normalized;
   } catch {
     return null;
   }
 }
 
 function getMemoryStorage(): StorageLike {
+  memoryFallbackActive = true;
   return {
     getItem: (key: string) => memoryStore.get(key) ?? null,
     setItem: (key: string, value: string) => {
@@ -193,6 +210,7 @@ function getStorage(): StorageLike {
             try {
               return storage.getItem(key) ?? memoryStore.get(key) ?? null;
             } catch {
+              memoryFallbackActive = true;
               return memoryStore.get(key) ?? null;
             }
           },
@@ -201,7 +219,7 @@ function getStorage(): StorageLike {
             try {
               storage.setItem(key, value);
             } catch {
-              memoryStore.set(key, value);
+              memoryFallbackActive = true;
             }
           },
           removeItem: (key: string) => {
@@ -209,7 +227,7 @@ function getStorage(): StorageLike {
             try {
               storage.removeItem(key);
             } catch {
-              memoryStore.delete(key);
+              memoryFallbackActive = true;
             }
           },
         };
@@ -222,6 +240,10 @@ function getStorage(): StorageLike {
   return getMemoryStorage();
 }
 
+export function isMemoryFallbackActive(): boolean {
+  return memoryFallbackActive || unsupportedStorageKeys.size > 0;
+}
+
 export function loadAppState<T>(key: string, fallback: T, normalize: (value: unknown, fallback: T) => T): T {
   const raw = getStorage().getItem(key);
 
@@ -232,11 +254,13 @@ export function loadAppState<T>(key: string, fallback: T, normalize: (value: unk
   try {
     const parsed: unknown = JSON.parse(raw);
     let data = parsed;
-    if (isRecord(parsed) && 'version' in parsed && 'data' in parsed) {
-      if (parsed['version'] !== STORAGE_VERSION) {
+    if (isRecord(parsed) && 'version' in parsed) {
+      if (parsed['version'] !== STORAGE_VERSION || !('data' in parsed)) {
+        unsupportedStorageKeys.add(key);
         return fallback;
       }
 
+      unsupportedStorageKeys.delete(key);
       data = parsed['data'];
     }
 
@@ -246,15 +270,23 @@ export function loadAppState<T>(key: string, fallback: T, normalize: (value: unk
 
     return normalize(data, fallback);
   } catch {
+    unsupportedStorageKeys.add(key);
     return fallback;
   }
 }
 
 export function saveAppState<T>(key: string, value: T): void {
+  if (unsupportedStorageKeys.has(key)) return;
+
   const payload: StoredPayload<T> = {
     version: STORAGE_VERSION,
     data: value,
   };
 
   getStorage().setItem(key, JSON.stringify(payload));
+}
+
+export function removeAppState(key: string): void {
+  unsupportedStorageKeys.delete(key);
+  getStorage().removeItem(key);
 }

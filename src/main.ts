@@ -1,8 +1,10 @@
 import './styles.css';
 import { getApprovedSourceUrl, getModuleCatalog, getModuleIndex, getModuleById, getQuizByModuleId } from './app/content-loader/content-loader';
-import { loadAppState, normalizeAppState, parseAppStateExport, saveAppState, serializeAppState } from './app/storage/local-store';
+import { isMemoryFallbackActive, loadAppState, normalizeAppState, parseAppStateExport, removeAppState, saveAppState, serializeAppState } from './app/storage/local-store';
 import { escapeHtml, renderSimpleMarkdown } from './lib/html';
 import { sound, confetti, triggerRewardPill } from './lib/juice';
+import { transitionUiFlow } from './lib/ui-flow';
+import type { UiFlowEvent, UiFlowState } from './lib/ui-flow';
 import featuresMarkdown from '../FEATURES.md?raw';
 import versionsMarkdown from '../VERSIONS.md?raw';
 import {
@@ -20,6 +22,7 @@ import {
   getQuestionAnswerKey,
   getQuestionById,
   getQuestionDisplayOrder,
+  isAnswerValidForQuestion,
   isQuestionAnswerCorrect,
   reconcileModuleProgress,
   startExamSession,
@@ -33,9 +36,31 @@ const EXAM_SECONDS_PER_QUESTION = 90;
 const MIN_EXAM_DURATION_SECONDS = 5 * 60;
 const MAX_EXAM_DURATION_SECONDS = 20 * 60;
 const MAX_STATE_IMPORT_BYTES = 1_000_000;
+const MENU_SECTIONS = [
+  { id: 'modules', label: 'Module' },
+  { id: 'agenda', label: 'Heute üben' },
+  { id: 'quick-test', label: 'Schnelltest' },
+  { id: 'exam', label: 'Prüfung' },
+  { id: 'export', label: 'Sichern' },
+  { id: 'import', label: 'Importieren' },
+  { id: 'sound', label: 'Sound' },
+  { id: 'status', label: 'Lernstand' },
+  { id: 'settings', label: 'Einstellungen' },
+] as const;
+type MenuSection = typeof MENU_SECTIONS[number]['id'];
 const moduleCatalog = getModuleCatalog();
 const moduleIndex: ModuleSummary[] = getModuleIndex();
 const firstModule = moduleCatalog.find((module) => module.exam === 'AP2') ?? moduleCatalog[0];
+const moduleById = new Map(moduleCatalog.map((module) => [module.moduleId, module]));
+
+function readLegacyXp(): number {
+  try {
+    const storedXp = Number(localStorage.getItem('ihk-xp') ?? 0);
+    return Number.isSafeInteger(storedXp) && storedXp >= 0 ? storedXp : 0;
+  } catch {
+    return 0;
+  }
+}
 
 const defaultState: AppState = {
   resumeModuleId: firstModule?.moduleId ?? null,
@@ -47,23 +72,167 @@ const defaultState: AppState = {
   answeredQuestions: {},
   examSession: null,
   retryQuestionId: null,
+  xp: readLegacyXp(),
   lastUpdatedAt: null,
 };
 
-const state = loadAppState<AppState>(STORAGE_KEY, defaultState, normalizeAppState);
+function reconcileStateWithContent(candidate: AppState): AppState {
+  const preferredModuleId = candidate.selectedModuleId ?? candidate.resumeModuleId;
+  const selectedModule = (preferredModuleId ? moduleById.get(preferredModuleId) : undefined) ?? firstModule;
+  if (!selectedModule) throw new Error('No module available');
+
+  const validAnswers: Record<string, QuestionAnswer> = {};
+  for (const [answerKey, answer] of Object.entries(candidate.answeredQuestions)) {
+    const separator = answerKey.lastIndexOf('::');
+    if (separator < 0) {
+      validAnswers[answerKey] = answer;
+      continue;
+    }
+    const moduleId = answerKey.slice(0, separator);
+    const questionId = answerKey.slice(separator + 2);
+    if (!moduleById.has(moduleId)) {
+      validAnswers[answerKey] = answer;
+      continue;
+    }
+    const question = getQuizByModuleId(moduleId)?.questions.find((entry) => entry.id === questionId);
+    if (!question || isAnswerValidForQuestion(question, answer)) {
+      validAnswers[answerKey] = answer;
+    }
+  }
+
+  const moduleProgress: Record<string, ModuleProgress> = { ...candidate.moduleProgress };
+  const reviewQueue: Record<string, string[]> = { ...candidate.reviewQueue };
+  for (const module of moduleCatalog) {
+    const questions = getQuizByModuleId(module.moduleId)?.questions ?? [];
+    const existingProgress = candidate.moduleProgress[module.moduleId];
+    const reconciledProgress = existingProgress
+      ? reconcileModuleProgress(existingProgress, questions.length)
+      : buildModuleProgress(module.moduleId, questions.length, 0, 0, '');
+    const answered = questions.filter((question) =>
+      validAnswers[getQuestionAnswerKey(module.moduleId, question.id)] !== undefined
+    );
+    const correct = answered.filter((question) =>
+      isQuestionAnswerCorrect(question, validAnswers[getQuestionAnswerKey(module.moduleId, question.id)])
+    ).length;
+    moduleProgress[module.moduleId] = buildModuleProgress(
+      module.moduleId,
+      questions.length,
+      Math.max(reconciledProgress.seen, answered.length),
+      Math.max(reconciledProgress.correct, correct),
+      reconciledProgress.lastPracticedAt,
+    );
+    reviewQueue[module.moduleId] = buildReviewQueue(questions, validAnswers, module.moduleId);
+  }
+
+  const selectedQuiz = getQuizByModuleId(selectedModule.moduleId);
+  const selectedQuestions = selectedQuiz?.questions ?? [];
+  const candidateModuleMatchesSelection = candidate.selectedModuleId === selectedModule.moduleId
+    || (!candidate.selectedModuleId && candidate.resumeModuleId === selectedModule.moduleId);
+  const currentQuestionIsValid = candidateModuleMatchesSelection
+    && selectedQuestions.some((question) => question.id === candidate.currentQuestionId);
+  const firstUnanswered = selectedQuestions.find((question) =>
+    validAnswers[getQuestionAnswerKey(selectedModule.moduleId, question.id)] === undefined
+  );
+  const currentQuestionId = currentQuestionIsValid
+    ? candidate.currentQuestionId
+    : firstUnanswered?.id ?? selectedQuestions[0]?.id ?? null;
+  const selectedSectionId = candidateModuleMatchesSelection
+    && selectedModule.sections.some((section) => section.id === candidate.studySectionId)
+    ? candidate.studySectionId
+    : selectedModule.sections[0]?.id ?? null;
+
+  let examSession = candidate.examSession ?? null;
+  if (examSession) {
+    const storedExamSession = examSession;
+    const examQuestions = getQuizByModuleId(storedExamSession.moduleId)?.questions;
+    const examQuestionsById = new Map((examQuestions ?? []).map((question) => [question.id, question]));
+    if (examQuestions && storedExamSession.questionIds.every((questionId) => examQuestionsById.has(questionId))) {
+      const validExamAnswers = Object.fromEntries(Object.entries(storedExamSession.answers).filter(([questionId, answer]) => {
+        const question = examQuestionsById.get(questionId);
+        return question !== undefined && storedExamSession.questionIds.includes(questionId)
+          && isAnswerValidForQuestion(question, answer);
+      }));
+      const nextUnansweredIndex = storedExamSession.questionIds.findIndex((questionId) =>
+        validExamAnswers[questionId] === undefined
+      );
+      examSession = {
+        ...storedExamSession,
+        answers: validExamAnswers,
+        currentIndex: nextUnansweredIndex < 0 ? storedExamSession.questionIds.length : nextUnansweredIndex,
+        status: storedExamSession.status === 'active' && nextUnansweredIndex < 0 ? 'completed' : storedExamSession.status,
+        completedAt: storedExamSession.status === 'active' && nextUnansweredIndex < 0
+          ? storedExamSession.completedAt ?? Date.now()
+          : storedExamSession.completedAt,
+      };
+    }
+  }
+
+  const selectedReviewQueue = reviewQueue[selectedModule.moduleId] ?? [];
+  const retryQuestionId = candidate.retryQuestionId && selectedReviewQueue.includes(candidate.retryQuestionId)
+    ? candidate.retryQuestionId
+    : null;
+  const xp = candidate.xp;
+  const validXp = typeof xp === 'number' && Number.isSafeInteger(xp) && xp >= 0
+    ? xp
+    : defaultState.xp ?? 0;
+
+  return {
+    ...candidate,
+    resumeModuleId: selectedModule.moduleId,
+    selectedModuleId: selectedModule.moduleId,
+    currentQuestionId,
+    studySectionId: selectedSectionId,
+    answeredQuestions: validAnswers,
+    reviewQueue,
+    moduleProgress,
+    examSession,
+    retryQuestionId,
+    xp: validXp,
+  };
+}
+
+const loadedState = loadAppState<AppState>(STORAGE_KEY, defaultState, normalizeAppState);
+const state = reconcileStateWithContent(loadedState);
+if (JSON.stringify(loadedState) !== JSON.stringify(state)) {
+  saveAppState(STORAGE_KEY, state);
+}
 const app = document.querySelector('#app') as HTMLElement;
 let examTimer: number | null = null;
 let toastNotice = '';
 let toastTimer: number | null = null;
-let activeView: 'dashboard' | 'settings' = 'dashboard';
-let activeSidebarTab: 'modules' | 'agenda' = 'modules';
+let uiFlowState: UiFlowState = state.examSession?.status === 'active'
+  ? 'exam-active'
+  : state.examSession ? 'exam-result' : 'learning';
 let activeStageTab: 'quiz' | 'theory' | 'sources' = 'quiz';
 let activeSortMode: 'relevanz' | 'schwierigkeit' | 'fortschritt' | 'alphabetisch' = 'relevanz';
 let activeModuleFilter: 'alle' | 'hoch' | 'offen' = 'alle';
-let activeSidebarExpanded = false;
+let activeMenuSection: MenuSection | null = null;
 let streak = 0;
-let xp = Number(localStorage.getItem('ihk-xp') || 0);
-const answerDrafts = new Map<string, number[]>();
+let xp = state.xp ?? defaultState.xp ?? 0;
+const answerDrafts = new Map<string, QuestionAnswer>();
+
+function transitionUi(event: UiFlowEvent): boolean {
+  const nextState = transitionUiFlow(uiFlowState, event);
+  if (!nextState) return false;
+  uiFlowState = nextState;
+  return true;
+}
+
+function restoreUiFlowFromState(): void {
+  uiFlowState = state.examSession?.status === 'active'
+    ? 'exam-active'
+    : state.examSession ? 'exam-result' : 'learning';
+}
+
+function createDefaultState(): AppState {
+  return {
+    ...defaultState,
+    reviewQueue: {},
+    moduleProgress: {},
+    answeredQuestions: {},
+    examSession: null,
+  };
+}
 
 function safePercentWidth(value: number): number {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
@@ -160,22 +329,31 @@ function selectModule(moduleId: string, nextQuestionId: string | null = null): v
   const module = getModuleById(moduleId);
   if (!module) return;
 
+  const questions = getQuizByModuleId(moduleId)?.questions ?? [];
+  const firstUnanswered = questions.find((question) =>
+    state.answeredQuestions[getQuestionAnswerKey(moduleId, question.id)] === undefined
+  );
+  const targetQuestion = (nextQuestionId
+    ? questions.find((question) => question.id === nextQuestionId)
+    : undefined) ?? firstUnanswered ?? questions[0];
   state.selectedModuleId = module.moduleId;
   state.resumeModuleId = module.moduleId;
   state.studySectionId = module.sections[0]?.id ?? null;
-  state.currentQuestionId = nextQuestionId ?? getQuizByModuleId(moduleId)?.questions[0]?.id ?? null;
+  state.currentQuestionId = targetQuestion?.id ?? null;
   state.retryQuestionId = null;
   ensureModuleState(module.moduleId);
 }
 
 function openAgendaItem(item: StudyAgendaItem): void {
+  if (!transitionUi('open-agenda')) return;
   const module = getModuleById(item.moduleId);
   if (!module) return;
 
   selectModule(item.moduleId, item.questionId);
+  state.retryQuestionId = item.kind === 'review' ? item.questionId : null;
   state.studySectionId = module.sections[0]?.id ?? null;
   activeStageTab = 'quiz';
-  activeView = 'dashboard';
+  activeMenuSection = null;
   saveCurrentState();
   sound.playClick();
   render();
@@ -225,7 +403,7 @@ function renderModuleCard(item: ModuleSummary): string {
   } satisfies ModuleOverview;
 
   return `
-    <button class="module-card ${active ? 'active' : ''}" type="button" data-module-id="${escapeHtml(item.moduleId)}">
+    <button class="module-card ${active ? 'active' : ''}" type="button" data-module-id="${escapeHtml(item.moduleId)}" ${state.examSession ? 'disabled' : ''}>
       <div class="module-topline">
         <span class="module-tag">${escapeHtml(item.exam)}</span>
         <span class="module-tag">${escapeHtml(item.difficulty)}</span>
@@ -250,6 +428,7 @@ function getSortedModuleIndex(): ModuleSummary[] {
     if (activeModuleFilter === 'offen') return getModuleProgress(item.moduleId).status !== 'completed';
     return true;
   });
+
   const relevanceOrder = { hoch: 0, mittel: 1, niedrig: 2 };
   const difficultyOrder: Record<string, number> = { schwer: 0, mittel: 1, leicht: 2 };
 
@@ -322,7 +501,7 @@ function renderQuestionInputs(
           ${getQuestionDisplayOrder(question.id, question.options.length)
             .map((optionIndex, displayIndex) => `
               <label class="answer-choice ${!isExam && answer !== undefined && question.correctIndices.includes(optionIndex) ? 'correct' : ''} ${!isExam && answer !== undefined && selectedIndices.includes(optionIndex) && !question.correctIndices.includes(optionIndex) ? 'incorrect' : ''}">
-                <input type="checkbox" data-multiple-choice-index="${optionIndex}" ${selectedIndices.includes(optionIndex) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+                <input type="checkbox" data-answer-mode="${mode}" data-question-id="${questionId}" data-module-id="${moduleKey}" data-multiple-choice-index="${optionIndex}" ${selectedIndices.includes(optionIndex) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
                 <span class="answer-key">${String.fromCharCode(65 + displayIndex)}</span>
                 <span>${escapeHtml(question.options[optionIndex] ?? '')}</span>
               </label>
@@ -335,15 +514,16 @@ function renderQuestionInputs(
     case 'short-answer':
       return `
         <div class="short-answer-controls">
-          <input type="text" data-short-answer maxlength="200" value="${escapeHtml(typeof answer === 'string' ? answer : '')}" aria-label="Antwort eingeben" ${locked ? 'disabled' : ''}>
+          <input type="text" data-answer-mode="${mode}" data-question-id="${questionId}" data-module-id="${moduleKey}" data-short-answer maxlength="200" value="${escapeHtml(typeof answer === 'string' ? answer : '')}" aria-label="Antwort eingeben" ${locked ? 'disabled' : ''}>
           <button type="button" class="primary" data-submit-answer="${mode}" data-question-id="${questionId}" data-module-id="${moduleKey}" ${locked ? 'disabled' : ''}>Antwort prüfen</button>
         </div>
       `;
     case 'ordering': {
       const draftKey = getAnswerDraftKey(mode, moduleId, question.id);
+      const draftOrder = answerDrafts.get(draftKey);
       const itemOrder = Array.isArray(answer)
         ? answer
-        : answerDrafts.get(draftKey) ?? getQuestionDisplayOrder(question.id, question.items.length);
+        : Array.isArray(draftOrder) ? draftOrder : getQuestionDisplayOrder(question.id, question.items.length);
       return `
         <ol class="ordering-list">
           ${itemOrder.map((itemIndex, position) => `
@@ -413,6 +593,8 @@ function renderQuestion(question: Question): string {
   const showResult = isAnswered && !isRetrying;
   const canRetry = (state.reviewQueue[selectedModule.moduleId] ?? []).includes(question.id);
   const isCorrect = showResult && isQuestionAnswerCorrect(question, selectedAnswer);
+  const practiceDraft = answerDrafts.get(getAnswerDraftKey('practice', selectedModule.moduleId, question.id));
+  const inputAnswer = isRetrying || !isAnswered ? practiceDraft : selectedAnswer;
 
   const currentIndex = currentQuiz.questions.findIndex((q) => q.id === question.id);
   const hasNextQuestion = currentIndex >= 0 && currentIndex < currentQuiz.questions.length - 1;
@@ -438,7 +620,7 @@ function renderQuestion(question: Question): string {
 
       <div class="question-box ${showResult ? (isCorrect ? 'celebrate-glow' : 'shake-animation') : ''}">
         <div class="question-prompt">${escapeHtml(question.question)}</div>
-        ${renderQuestionInputs(question, selectedModule.moduleId, 'practice', isRetrying ? undefined : selectedAnswer, isAnswered && !isRetrying)}
+        ${renderQuestionInputs(question, selectedModule.moduleId, 'practice', inputAnswer, isAnswered && !isRetrying)}
 
         ${showResult ? `
           <div class="result-feedback-card ${isCorrect ? 'correct-feedback' : 'incorrect-feedback'}">
@@ -449,7 +631,7 @@ function renderQuestion(question: Question): string {
             ${!isCorrect ? `<p class="feedback-text">Deine Antwort: ${escapeHtml(renderAnswerSummary(question, selectedAnswer))}<br>Korrekt: ${escapeHtml(renderCorrectAnswerSummary(question))}</p>` : ''}
             <p class="feedback-text">${escapeHtml(question.explanation)}</p>
             <div class="feedback-actions">
-              ${hasNextQuestion ? `<button type="button" class="primary" data-action="next-question">Nächste Frage →</button>` : ''}
+              ${hasNextQuestion ? `<button type="button" class="primary" data-action="next-question">Nächste Frage →</button>` : `<button type="button" data-action="show-modules">Weitere Module →</button>`}
               ${canRetry ? `<button type="button" data-review-retry="${escapeHtml(question.id)}">Erneut beantworten ↺</button>` : ''}
             </div>
           </div>
@@ -520,7 +702,9 @@ function renderExamSession(session: ExamSession): string {
   return `
     <div class="exam-view-wrapper">
       <div class="exam-result-hero">
-        <span class="pill">${escapeHtml(session.status === 'expired' ? 'Zeit abgelaufen' : 'Prüfung bestanden')}</span>
+        <span class="pill">${escapeHtml(session.status === 'expired'
+          ? 'Zeit abgelaufen'
+          : result.percent >= 60 ? 'Prüfung bestanden' : 'Nicht bestanden')}</span>
         <div class="exam-score-big">${escapeHtml(result.percent)}%</div>
         <p style="margin: 0; color: #e0d4ff;">${escapeHtml(result.correct)} von ${escapeHtml(result.total)} Fragen richtig</p>
         <button type="button" class="primary" data-action="close-exam" style="margin-top: 10px;">Zurück zum Lernbereich</button>
@@ -579,14 +763,21 @@ function readSubmittedAnswer(
       return answer ? answer : null;
     }
     case 'ordering':
-      return answerDrafts.get(getAnswerDraftKey(mode, moduleId, question.id))
-        ?? getQuestionDisplayOrder(question.id, question.items.length);
+      {
+        const draft = answerDrafts.get(getAnswerDraftKey(mode, moduleId, question.id));
+        return Array.isArray(draft) ? draft : getQuestionDisplayOrder(question.id, question.items.length);
+      }
     default:
       throw new Error('Unsupported question type');
   }
 }
 
 function savePracticeAnswer(question: Question, answer: QuestionAnswer, event?: Event): void {
+  if (
+    uiFlowState !== 'learning'
+    || state.currentQuestionId !== question.id
+    || !isAnswerValidForQuestion(question, answer)
+  ) return;
   const selectedModule = getSelectedModule();
   const nextProgress = getCurrentProgress();
   const answerKey = getQuestionAnswerKey(selectedModule.moduleId, question.id);
@@ -610,7 +801,7 @@ function savePracticeAnswer(question: Question, answer: QuestionAnswer, event?: 
     streak++;
     const gain = 50 * streak;
     xp += gain;
-    localStorage.setItem('ihk-xp', String(xp));
+    state.xp = xp;
     sound.playSuccess(streak);
 
     const mouseEvent = event instanceof MouseEvent ? event : null;
@@ -634,9 +825,18 @@ function savePracticeAnswer(question: Question, answer: QuestionAnswer, event?: 
 }
 
 function saveExamAnswer(session: ExamSession, question: Question, answer: QuestionAnswer): void {
+  if (
+    uiFlowState !== 'exam-active'
+    || state.examSession !== session
+    || session.questionIds[session.currentIndex] !== question.id
+    || !isAnswerValidForQuestion(question, answer)
+  ) return;
   const updatedSession = answerExamQuestion(session, question.id, answer, Date.now());
+  if (updatedSession === session) return;
   state.examSession = updatedSession;
   answerDrafts.delete(getAnswerDraftKey('exam', session.moduleId, question.id));
+  if (updatedSession.status === 'completed') transitionUi('complete-exam');
+  else if (updatedSession.status === 'expired') transitionUi('expire-exam');
   saveCurrentState();
 
   if (updatedSession.status === 'completed') {
@@ -652,46 +852,67 @@ function saveExamAnswer(session: ExamSession, question: Question, answer: Questi
 }
 
 async function restoreStateFromFile(file: File): Promise<void> {
+  if (!transitionUi('import-state')) return;
   if (file.size > MAX_STATE_IMPORT_BYTES) {
     showToast('Datei ist zu groß (> 1MB).');
     return;
   }
 
+  let raw: string;
   try {
-    const imported = parseAppStateExport(await file.text(), defaultState);
-    if (!imported) {
-      showToast('Ungültiges Format.');
-      return;
-    }
-
-    const importedModule = imported.selectedModuleId ? getModuleById(imported.selectedModuleId) : firstModule;
-    const importedQuiz = importedModule ? getQuizByModuleId(importedModule.moduleId) : undefined;
-    const validSelection = !imported.selectedModuleId || importedModule !== undefined;
-    const validQuestion = !imported.currentQuestionId || importedQuiz?.questions.some((question) => question.id === imported.currentQuestionId) === true;
-    const importedExamModule = imported.examSession ? getModuleById(imported.examSession.moduleId) : undefined;
-    const importedExamQuiz = importedExamModule ? getQuizByModuleId(importedExamModule.moduleId) : undefined;
-    const validExam = !imported.examSession || (importedExamQuiz !== undefined
-      && imported.examSession.questionIds.every((questionId) => importedExamQuiz.questions.some((question) => question.id === questionId)));
-
-    if (!validSelection || !validQuestion || !validExam) {
-      showToast('Inhalte in dieser Version nicht verfügbar.');
-      return;
-    }
-
-    if (!window.confirm('Aktuelle Daten mit importiertem Stand überschreiben?')) {
-      return;
-    }
-
-    Object.assign(state, imported);
-    saveCurrentState();
-    sound.playSuccess(2);
-    showToast('Lernstand erfolgreich importiert! 📂');
+    raw = await file.text();
   } catch {
     showToast('Datei konnte nicht gelesen werden.');
+    return;
   }
+
+  if (!transitionUi('import-state')) {
+    showToast('Beende zuerst die laufende Prüfung.');
+    return;
+  }
+  const parsedState = parseAppStateExport(raw, defaultState);
+  if (!parsedState) {
+    showToast('Ungültiges Format.');
+    return;
+  }
+
+  const rawSelectedModuleId = parsedState.selectedModuleId ?? parsedState.resumeModuleId;
+  const importedModule = rawSelectedModuleId ? getModuleById(rawSelectedModuleId) : firstModule;
+  const importedQuiz = importedModule ? getQuizByModuleId(importedModule.moduleId) : undefined;
+  const validSelection = (!parsedState.selectedModuleId || getModuleById(parsedState.selectedModuleId) !== undefined)
+    && (!parsedState.resumeModuleId || getModuleById(parsedState.resumeModuleId) !== undefined);
+  const validQuestion = !parsedState.currentQuestionId
+    || importedQuiz?.questions.some((question) => question.id === parsedState.currentQuestionId) === true;
+  const validSection = !parsedState.studySectionId
+    || importedModule?.sections.some((section) => section.id === parsedState.studySectionId) === true;
+  const importedExamModule = parsedState.examSession ? getModuleById(parsedState.examSession.moduleId) : undefined;
+  const importedExamQuiz = importedExamModule ? getQuizByModuleId(importedExamModule.moduleId) : undefined;
+  const validExam = !parsedState.examSession || (importedExamQuiz !== undefined
+    && parsedState.examSession.questionIds.every((questionId) => importedExamQuiz.questions.some((question) => question.id === questionId)));
+
+  if (!validSelection || !validQuestion || !validSection || !validExam) {
+    showToast('Inhalte in dieser Version nicht verfügbar.');
+    return;
+  }
+  const imported = reconcileStateWithContent(parsedState);
+
+  if (!window.confirm('Aktuelle Daten mit importiertem Stand überschreiben?')) {
+    return;
+  }
+
+  Object.assign(state, imported);
+  xp = imported.xp ?? 0;
+  streak = 0;
+  answerDrafts.clear();
+  restoreUiFlowFromState();
+  activeStageTab = 'quiz';
+  saveCurrentState();
+  sound.playSuccess(2);
+  showToast('Lernstand erfolgreich importiert! 📂');
 }
 
 function downloadCurrentState(): void {
+  saveCurrentState();
   const blob = new Blob([serializeAppState(state)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -712,6 +933,7 @@ function render(): void {
   const storedExamSession = state.examSession ?? null;
   if (storedExamSession?.status === 'active' && Date.now() >= storedExamSession.deadlineAt) {
     state.examSession = expireExamSession(storedExamSession, Date.now());
+    transitionUi('expire-exam');
     saveCurrentState();
   }
 
@@ -729,64 +951,129 @@ function render(): void {
   const mastery = getMasteryLevel(progress);
   ensureModuleState(selectedModule.moduleId);
 
+  const menuContents: Record<MenuSection, string> = {
+    modules: examSession ? '' : `
+      <div class="menu-popover-title">Module (${moduleCatalog.length})</div>
+      <div class="sidebar-controls">
+        <label>
+          <span>Sortieren</span>
+          <select data-sort-mode aria-label="Module sortieren">
+            <option value="relevanz" ${activeSortMode === 'relevanz' ? 'selected' : ''}>Prüfungsrelevanz</option>
+            <option value="schwierigkeit" ${activeSortMode === 'schwierigkeit' ? 'selected' : ''}>Schwierigkeit</option>
+            <option value="fortschritt" ${activeSortMode === 'fortschritt' ? 'selected' : ''}>Fortschritt</option>
+            <option value="alphabetisch" ${activeSortMode === 'alphabetisch' ? 'selected' : ''}>Alphabetisch</option>
+          </select>
+        </label>
+        <label>
+          <span>Filter</span>
+          <select data-module-filter aria-label="Module filtern">
+            <option value="alle" ${activeModuleFilter === 'alle' ? 'selected' : ''}>Alle</option>
+            <option value="hoch" ${activeModuleFilter === 'hoch' ? 'selected' : ''}>Hohe Relevanz</option>
+            <option value="offen" ${activeModuleFilter === 'offen' ? 'selected' : ''}>Nicht abgeschlossen</option>
+          </select>
+        </label>
+      </div>
+      <div class="sidebar-scrollable">
+        ${sortedModuleIndex.map(renderModuleCard).join('')}
+      </div>
+      <div class="menu-popover-footer">
+        <span>Genauigkeit <strong>${computeAccuracy(progress.correct, progress.total)}%</strong></span>
+        <span>Gelöst <strong>${progress.seen}/${progress.total}</strong></span>
+        <button class="review-badge-btn" type="button" data-action="review-next" ${reviewQueue.length === 0 ? 'disabled' : ''}>
+          <span>Wiederholungs-Queue</span><strong>${reviewQueue.length}</strong>
+        </button>
+      </div>
+    `,
+    agenda: examSession ? '' : `
+      <div class="menu-popover-title">Heute üben (${studyAgenda.length})</div>
+      <div class="sidebar-scrollable">
+        ${studyAgenda.length > 0 ? studyAgenda.map((item, index) => `
+          <button class="agenda-item" type="button" data-agenda-module="${escapeHtml(item.moduleId)}" data-agenda-question="${escapeHtml(item.questionId)}">
+            <span class="agenda-order">${String(index + 1).padStart(2, '0')}</span>
+            <div class="agenda-copy">
+              <strong>${escapeHtml(item.title)}</strong>
+              <small>${escapeHtml(item.kind === 'review' ? `Wiederholen (${item.pendingCount})` : `Weiterlernen (${item.pendingCount})`)}</small>
+            </div>
+            <span class="agenda-arrow">→</span>
+          </button>
+        `).join('') : '<p class="menu-empty-state">Alle Tagesaufgaben erledigt! 🎉</p>'}
+      </div>
+    `,
+    'quick-test': examSession ? '' : `
+      <div class="menu-popover-title">Schnelltest</div>
+      <button class="menu-action" type="button" data-action="quick-test">Schnelltest starten</button>
+    `,
+    exam: examSession ? '' : `
+      <div class="menu-popover-title">Prüfungssimulation</div>
+      <button class="menu-action" type="button" data-action="exam-mode">Prüfung starten</button>
+    `,
+    export: `
+      <div class="menu-popover-title">Lernstand sichern</div>
+      <button class="menu-action" type="button" data-action="export-state">Als JSON exportieren</button>
+    `,
+    import: `
+      <div class="menu-popover-title">Lernstand importieren</div>
+      <button class="menu-action" type="button" data-action="import-state" ${examSession ? 'disabled' : ''}>JSON-Datei auswählen</button>
+      <input type="file" accept="application/json,.json" data-state-import-input hidden>
+    `,
+    sound: `
+      <div class="menu-popover-title">Sound</div>
+      <button class="menu-action" type="button" data-action="toggle-sound">
+        ${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummschalten'}
+      </button>
+    `,
+    status: `
+      <div class="menu-popover-title">Lernstand</div>
+      <div class="menu-status-list">
+        <span>🔥 Serie</span><strong>${streak}</strong>
+        <span>⭐ Erfahrungspunkte</span><strong>${xp} XP</strong>
+        <span>🏆 Mastery</span><strong>${escapeHtml(mastery.label)} (${mastery.percent}%)</strong>
+      </div>
+    `,
+    settings: examSession ? '' : `
+      <div class="menu-popover-title">Einstellungen</div>
+      <button class="menu-action" type="button" data-action="open-settings">Einstellungen öffnen</button>
+    `,
+  };
+  const menuMarkup = uiFlowState === 'settings'
+    ? '<button class="menu-segment menu-segment--back" type="button" data-action="close-settings" aria-label="Zurück zum Dashboard" title="Zurück zum Dashboard"></button>'
+    : MENU_SECTIONS.map(({ id, label }) => {
+      const menuDisabled = examSession !== null
+        && id !== 'export'
+        && id !== 'sound'
+        && id !== 'status';
+      return `
+        <div class="menu-segment-container ${activeMenuSection === id ? 'is-open' : ''}">
+          <button
+            class="menu-segment menu-segment--${id}"
+            type="button"
+            data-menu-section="${id}"
+            aria-label="${escapeHtml(label)}"
+            aria-controls="menu-${id}"
+            aria-expanded="${activeMenuSection === id}"
+            title="${escapeHtml(label)}"
+            ${menuDisabled ? 'disabled' : ''}
+          ></button>
+          ${menuContents[id] ? `<div class="menu-popover" id="menu-${id}" role="region" aria-label="${escapeHtml(label)}">${menuContents[id]}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
   app.innerHTML = `
     <div class="app-shell">
       <header class="page-header">
-        <div class="brand-section">
-          <div class="brand-logo">⚡</div>
-          <div class="brand-title">
-            <h1>IHK Master</h1>
-            <span>FIAU Prüfungstrainer</span>
-          </div>
-        </div>
-
-        <div class="header-tools" id="header-tools">
-          <div class="dopamine-hud">
-            <div class="hud-item hud-streak ${streak > 0 ? 'fire-active' : ''}" role="status" tabindex="0" aria-label="Aktuelle Serie: ${streak}" title="Aktuelle Serie richtiger Antworten">
-              <span>🔥</span>
-              <span>${streak} Streak</span>
-            </div>
-            <div class="hud-item hud-xp" role="status" tabindex="0" aria-label="Erfahrungspunkte: ${xp}" title="Erspielte Erfahrungspunkte">
-              <span>⭐</span>
-              <span>${xp} XP</span>
-            </div>
-            <div class="hud-item hud-mastery" role="status" tabindex="0" aria-label="Mastery-Level: ${escapeHtml(mastery.label)}, ${mastery.percent} Prozent" title="Mastery-Level">
-              <span>🏆</span>
-              <span>${escapeHtml(mastery.label)} (${mastery.percent}%)</span>
-            </div>
-          </div>
-
-          <div class="header-actions">
-            ${activeView === 'settings' ? `
-              <button class="header-action" type="button" data-action="close-settings" aria-label="Zurück zum Dashboard" title="Zurück zum Dashboard">
-                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">←</span><span class="header-action-label">Dashboard</span>
-              </button>
-            ` : `
-              <button class="header-action primary" type="button" data-action="quick-test" aria-label="Schnelltest starten" title="Schnelle Trainingsfrage">
-                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">🚀</span><span class="header-action-label">Schnelltest</span>
-              </button>
-              <button class="header-action" type="button" data-action="exam-mode" aria-label="Prüfungssimulation starten" title="Prüfungssimulation mit 90 Sekunden pro Frage">
-                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">⏱️</span><span class="header-action-label">Prüfung</span>
-              </button>
-              <button class="header-action" type="button" data-action="export-state" aria-label="Lernstand sichern" title="Lernstand als JSON sichern">
-                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">💾</span><span class="header-action-label">Sichern</span>
-              </button>
-              <button class="header-action" type="button" data-action="import-state" aria-label="Lernstand importieren" title="Lernstand aus JSON wiederherstellen">
-                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">📂</span><span class="header-action-label">Importieren</span>
-              </button>
-              <button class="header-action" type="button" data-action="toggle-sound" aria-label="${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummstellen'}" title="${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummstellen'}">
-                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">${sound.isMuted() ? '🔇' : '🔊'}</span><span class="header-action-label">${sound.isMuted() ? 'Sound an' : 'Sound aus'}</span>
-              </button>
-              <button class="header-action" type="button" data-action="open-settings" aria-label="Einstellungen öffnen" title="Einstellungen & Dokumentation">
-                <span class="header-action-dot" aria-hidden="true"></span><span class="header-action-icon" aria-hidden="true">⚙️</span><span class="header-action-label">Einstellungen</span>
-              </button>
-            `}
-            <input type="file" accept="application/json,.json" data-state-import-input hidden>
-          </div>
-        </div>
+        <nav class="menu-bar" aria-label="Hauptnavigation">
+          ${menuMarkup}
+        </nav>
       </header>
 
-      ${activeView === 'settings' ? `
+      ${isMemoryFallbackActive() ? `
+        <div class="storage-warning" role="status">
+          Speicherstatus prüfen: Der Browser-Speicher ist nicht verfügbar oder enthält ein unbekanntes Format. Änderungen sind möglicherweise nicht dauerhaft gespeichert.
+        </div>
+      ` : ''}
+
+      ${uiFlowState === 'settings' ? `
         <!-- SETTINGS PAGE (ONLY VIEW WITH SCROLLING PERMITTED) -->
         <main class="settings-page">
           <div class="settings-card">
@@ -850,97 +1137,7 @@ function render(): void {
         </main>
       ` : `
         <!-- DASHBOARD (STRICT SINGLE PAGE 100vh, NO WINDOW SCROLLING) -->
-        <main class="layout">
-          <!-- LEFT SIDEBAR -->
-          <aside class="sidebar-panel ${activeSidebarExpanded ? 'is-expanded' : ''}">
-            <button
-              class="sidebar-reveal-button"
-              type="button"
-              data-action="toggle-sidebar"
-              aria-controls="sidebar-content"
-              aria-expanded="${activeSidebarExpanded}"
-              aria-label="${activeSidebarExpanded ? 'Navigation ausblenden' : 'Navigation einblenden'}"
-              title="Navigation"
-            >☰</button>
-            <div class="sidebar-content" id="sidebar-content">
-              <nav class="sidebar-nav">
-                <button class="nav-tab-btn ${activeSidebarTab === 'modules' ? 'active' : ''}" type="button" data-sidebar-tab="modules">
-                  Module (${moduleCatalog.length})
-                </button>
-                <button class="nav-tab-btn ${activeSidebarTab === 'agenda' ? 'active' : ''}" type="button" data-sidebar-tab="agenda">
-                  Heute üben (${studyAgenda.length})
-                </button>
-              </nav>
-
-            ${activeSidebarTab === 'modules' ? `
-              <div class="sidebar-controls">
-                <label>
-                  <span>Sortieren</span>
-                  <select data-sort-mode aria-label="Module sortieren">
-                    <option value="relevanz" ${activeSortMode === 'relevanz' ? 'selected' : ''}>Prüfungsrelevanz</option>
-                    <option value="schwierigkeit" ${activeSortMode === 'schwierigkeit' ? 'selected' : ''}>Schwierigkeit</option>
-                    <option value="fortschritt" ${activeSortMode === 'fortschritt' ? 'selected' : ''}>Fortschritt</option>
-                    <option value="alphabetisch" ${activeSortMode === 'alphabetisch' ? 'selected' : ''}>Alphabetisch</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Filter</span>
-                  <select data-module-filter aria-label="Module filtern">
-                    <option value="alle" ${activeModuleFilter === 'alle' ? 'selected' : ''}>Alle</option>
-                    <option value="hoch" ${activeModuleFilter === 'hoch' ? 'selected' : ''}>Hohe Relevanz</option>
-                    <option value="offen" ${activeModuleFilter === 'offen' ? 'selected' : ''}>Nicht abgeschlossen</option>
-                  </select>
-                </label>
-              </div>
-            ` : ''}
-
-            <div class="sidebar-scrollable">
-              ${activeSidebarTab === 'modules' ? `
-                ${sortedModuleIndex.map(renderModuleCard).join('')}
-              ` : `
-                ${studyAgenda.length > 0 ? studyAgenda.map((item, index) => `
-                  <button class="agenda-item" type="button" data-agenda-module="${escapeHtml(item.moduleId)}" data-agenda-question="${escapeHtml(item.questionId)}">
-                    <span class="agenda-order">${String(index + 1).padStart(2, '0')}</span>
-                    <div class="agenda-copy">
-                      <strong>${escapeHtml(item.title)}</strong>
-                      <small>${escapeHtml(item.kind === 'review' ? `Wiederholen (${item.pendingCount})` : `Weiterlernen (${item.pendingCount})`)}</small>
-                    </div>
-                    <span class="agenda-arrow">→</span>
-                  </button>
-                `).join('') : '<p style="padding: 12px; font-size: 0.82rem; color: var(--purple-soft);">Alle Tagesaufgaben erledigt! 🎉</p>'}
-              `}
-            </div>
-
-            <div class="sidebar-footer">
-              <div class="footer-stat-row">
-                <span>Genauigkeit:</span>
-                <strong>${computeAccuracy(progress.correct, progress.total)}%</strong>
-              </div>
-              <div class="footer-stat-row">
-                <span>Fragen gelöst:</span>
-                <strong>${progress.seen}/${progress.total}</strong>
-              </div>
-              <button
-                class="review-badge-btn"
-                type="button"
-                data-action="review-next"
-                ${reviewQueue.length === 0 ? 'disabled' : ''}
-              >
-                <span>🔄 Wiederholungs-Queue</span>
-                <strong>${reviewQueue.length}</strong>
-              </button>
-              <button
-                type="button"
-                data-action="open-settings"
-                style="background: transparent; border: none; font-size: 0.72rem; color: var(--purple-soft); padding: 4px 0 0 0; cursor: pointer; text-decoration: underline; text-align: center; width: 100%;"
-              >
-                ⚙️ Einstellungen, Features & Changelog
-              </button>
-            </div>
-            </div>
-          </aside>
-
-          <!-- RIGHT STAGE -->
+        <main class="layout ${examSession ? 'is-exam-active' : ''}">
           <section class="stage-panel">
             ${examSession ? renderExamSession(examSession) : `
               <div class="stage-header">
@@ -1008,20 +1205,36 @@ function render(): void {
   `;
 
   // Attach Event Listeners
-  document.querySelectorAll('[data-sidebar-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tab = btn.getAttribute('data-sidebar-tab') as 'modules' | 'agenda';
-      if (tab) {
-        activeSidebarTab = tab;
-        sound.playClick();
+  app.querySelectorAll<HTMLButtonElement>('[data-menu-section]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const menuSection = MENU_SECTIONS.find((item) => item.id === button.getAttribute('data-menu-section'));
+      if (!menuSection || !transitionUi('change-menu')) return;
+      sound.playClick();
+      if (window.matchMedia('(hover: none)').matches) {
+        activeMenuSection = activeMenuSection === menuSection.id ? null : menuSection.id;
         render();
       }
     });
   });
 
+  const pageHeader = app.querySelector<HTMLElement>('.page-header');
+  if (pageHeader) {
+    pageHeader.addEventListener('pointerleave', (event) => {
+      const relatedTarget = event.relatedTarget;
+      if (window.matchMedia('(hover: none)').matches) return;
+      if (relatedTarget instanceof Node && pageHeader.contains(relatedTarget)) return;
+      const shouldRender = activeMenuSection !== null;
+      activeMenuSection = null;
+      const focusedElement = document.activeElement;
+      if (focusedElement instanceof HTMLElement && pageHeader.contains(focusedElement)) focusedElement.blur();
+      if (shouldRender) render();
+    });
+  }
+
   app.querySelector<HTMLSelectElement>('[data-sort-mode]')?.addEventListener('change', (event) => {
     const select = event.currentTarget;
     if (!(select instanceof HTMLSelectElement)) return;
+    if (!transitionUi('change-menu')) return;
     if (
       select.value === 'relevanz'
       || select.value === 'schwierigkeit'
@@ -1036,6 +1249,7 @@ function render(): void {
   app.querySelector<HTMLSelectElement>('[data-module-filter]')?.addEventListener('change', (event) => {
     const select = event.currentTarget;
     if (!(select instanceof HTMLSelectElement)) return;
+    if (!transitionUi('change-menu')) return;
     if (select.value === 'alle' || select.value === 'hoch' || select.value === 'offen') {
       activeModuleFilter = select.value;
       render();
@@ -1044,6 +1258,7 @@ function render(): void {
 
   document.querySelectorAll('[data-stage-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (!transitionUi('change-stage')) return;
       const tab = btn.getAttribute('data-stage-tab') as 'quiz' | 'theory' | 'sources';
       if (tab) {
         activeStageTab = tab;
@@ -1053,26 +1268,50 @@ function render(): void {
     });
   });
 
-  document.querySelectorAll('[data-module-id]').forEach((button) => {
+  document.querySelectorAll('.module-card[data-module-id]').forEach((button) => {
     button.addEventListener('click', () => {
+      if (!transitionUi('select-module')) return;
       const nextId = button.getAttribute('data-module-id');
       if (!nextId) return;
 
-      const nextModule = getModuleById(nextId);
-      if (!nextModule) return;
-
-      const nextQuestionId = getQuizByModuleId(nextId)?.questions[0]?.id ?? null;
-      selectModule(nextId, nextQuestionId);
+      selectModule(nextId);
       activeStageTab = 'quiz';
-      activeView = 'dashboard';
+      activeMenuSection = null;
       saveCurrentState();
       sound.playClick();
       render();
     });
   });
 
+  document.querySelectorAll<HTMLInputElement>('[data-multiple-choice-index]').forEach((input) => {
+    input.addEventListener('change', () => {
+      if (!transitionUi('edit-answer')) return;
+      const mode = input.getAttribute('data-answer-mode');
+      const moduleId = input.getAttribute('data-module-id');
+      const questionId = input.getAttribute('data-question-id');
+      const questionBox = input.closest('.question-box');
+      if ((mode !== 'practice' && mode !== 'exam') || !moduleId || !questionId || !questionBox) return;
+      const selected = [...questionBox.querySelectorAll<HTMLInputElement>('[data-multiple-choice-index]')]
+        .filter((option) => option.checked)
+        .map((option) => Number(option.dataset['multipleChoiceIndex']));
+      answerDrafts.set(getAnswerDraftKey(mode, moduleId, questionId), selected);
+    });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('[data-short-answer]').forEach((input) => {
+    input.addEventListener('input', () => {
+      if (!transitionUi('edit-answer')) return;
+      const mode = input.getAttribute('data-answer-mode');
+      const moduleId = input.getAttribute('data-module-id');
+      const questionId = input.getAttribute('data-question-id');
+      if ((mode !== 'practice' && mode !== 'exam') || !moduleId || !questionId) return;
+      answerDrafts.set(getAnswerDraftKey(mode, moduleId, questionId), input.value);
+    });
+  });
+
   document.querySelectorAll('[data-section-id]').forEach((button) => {
     button.addEventListener('click', () => {
+      if (!transitionUi('change-stage')) return;
       const sectionId = button.getAttribute('data-section-id');
       if (!sectionId) return;
       state.studySectionId = sectionId;
@@ -1084,25 +1323,26 @@ function render(): void {
 
   document.querySelectorAll('[data-answer-index]').forEach((button) => {
     button.addEventListener('click', (e) => {
+      if (!transitionUi('answer-practice')) return;
       const questionId = button.getAttribute('data-question-id');
       const answerIndex = Number(button.getAttribute('data-answer-index'));
       if (!questionId || !Number.isSafeInteger(answerIndex)) return;
 
       const currentQuiz = getCurrentQuiz();
       const currentQuestion = getQuestionById(currentQuiz.questions, questionId);
-      if (!currentQuestion) return;
+      if (!currentQuestion || state.currentQuestionId !== questionId) return;
       savePracticeAnswer(currentQuestion, answerIndex, e);
     });
   });
 
   document.querySelectorAll('[data-review-question]').forEach((button) => {
     button.addEventListener('click', () => {
+      if (!transitionUi('navigate-practice')) return;
       const reviewQuestionId = button.getAttribute('data-review-question');
       if (!reviewQuestionId) return;
       state.currentQuestionId = reviewQuestionId;
       state.retryQuestionId = null;
       activeStageTab = 'quiz';
-      activeView = 'dashboard';
       saveCurrentState();
       sound.playClick();
       render();
@@ -1111,12 +1351,12 @@ function render(): void {
 
   document.querySelectorAll('[data-review-retry]').forEach((button) => {
     button.addEventListener('click', () => {
+      if (!transitionUi('navigate-practice')) return;
       const retryQuestionId = button.getAttribute('data-review-retry');
       if (!retryQuestionId || !getCurrentReviewQueue().includes(retryQuestionId)) return;
       state.currentQuestionId = retryQuestionId;
       state.retryQuestionId = retryQuestionId;
       activeStageTab = 'quiz';
-      activeView = 'dashboard';
       saveCurrentState();
       sound.playClick();
       render();
@@ -1128,7 +1368,7 @@ function render(): void {
       const moduleId = button.getAttribute('data-agenda-module');
       const questionId = button.getAttribute('data-agenda-question');
       const item = studyAgenda.find((entry) => entry.moduleId === moduleId && entry.questionId === questionId);
-      if (item) openAgendaItem(item);
+      if (item && !state.examSession) openAgendaItem(item);
     });
   });
 
@@ -1136,8 +1376,9 @@ function render(): void {
     button.addEventListener('click', () => {
       const session = state.examSession;
       const questionId = session?.questionIds[session.currentIndex];
+      const renderedQuestionId = button.getAttribute('data-question-id');
       const answerIndex = Number(button.getAttribute('data-exam-answer'));
-      if (!session || !questionId || !Number.isSafeInteger(answerIndex)) return;
+      if (!transitionUi('answer-exam') || !session || !questionId || renderedQuestionId !== questionId || !Number.isSafeInteger(answerIndex)) return;
       const question = getQuizByModuleId(session.moduleId)?.questions.find((item) => item.id === questionId);
       if (!question) return;
       sound.playClick();
@@ -1164,9 +1405,11 @@ function render(): void {
 
       sound.playClick();
       if (mode === 'practice') {
+        if (!transitionUi('answer-practice')) return;
         if (getSelectedModule().moduleId !== moduleId) return;
         savePracticeAnswer(question, answer);
       } else {
+        if (!transitionUi('answer-exam')) return;
         const session = state.examSession;
         if (!session || session.moduleId !== moduleId || session.questionIds[session.currentIndex] !== questionId) return;
         saveExamAnswer(session, question, answer);
@@ -1184,13 +1427,15 @@ function render(): void {
       if ((mode !== 'practice' && mode !== 'exam') || !moduleId || !questionId
         || !Number.isSafeInteger(position) || (direction !== -1 && direction !== 1)) return;
 
+      if (!transitionUi('edit-answer')) return;
       if (mode === 'practice' && getSelectedModule().moduleId !== moduleId) return;
       if (mode === 'exam' && state.examSession?.moduleId !== moduleId) return;
       const question = getQuizByModuleId(moduleId)?.questions.find((item) => item.id === questionId);
       if (!question || question.type !== 'ordering') return;
 
       const draftKey = getAnswerDraftKey(mode, moduleId, questionId);
-      const order = [...(answerDrafts.get(draftKey) ?? getQuestionDisplayOrder(questionId, question.items.length))];
+      const currentDraft = answerDrafts.get(draftKey);
+      const order = [...(Array.isArray(currentDraft) ? currentDraft : getQuestionDisplayOrder(questionId, question.items.length))];
       const targetPosition = position + direction;
       if (targetPosition < 0 || targetPosition >= order.length) return;
       [order[position], order[targetPosition]] = [order[targetPosition]!, order[position]!];
@@ -1204,27 +1449,21 @@ function render(): void {
       const action = button.getAttribute('data-action');
       if (!action) return;
 
-      if (action === 'toggle-sidebar') {
-        activeSidebarExpanded = window.matchMedia('(hover: none)').matches
-          ? !activeSidebarExpanded
-          : false;
-        render();
-        return;
-      }
-
       const selectedModule = getSelectedModule();
       const currentQuiz = getCurrentQuiz();
       const reviewQueue = getCurrentReviewQueue();
 
       if (action === 'open-settings') {
-        activeView = 'settings';
+        if (!transitionUi('open-settings')) return;
+        activeMenuSection = null;
         sound.playClick();
         render();
         return;
       }
 
       if (action === 'close-settings') {
-        activeView = 'dashboard';
+        if (!transitionUi('close-settings')) return;
+        activeMenuSection = null;
         sound.playClick();
         render();
         return;
@@ -1232,12 +1471,18 @@ function render(): void {
 
       if (action === 'reset-state') {
         if (window.confirm('Möchtest du wirklich deinen gesamten lokalen Lernstand und XP zurücksetzen?')) {
-          localStorage.removeItem(STORAGE_KEY);
-          localStorage.removeItem('ihk-xp');
-          Object.assign(state, defaultState);
-          saveCurrentState();
+          if (!transitionUi('reset-state')) return;
+          removeAppState(STORAGE_KEY);
+          removeAppState('ihk-xp');
+          Object.assign(state, createDefaultState());
           xp = 0;
+          state.xp = 0;
           streak = 0;
+          answerDrafts.clear();
+          restoreUiFlowFromState();
+          activeStageTab = 'quiz';
+          activeMenuSection = null;
+          saveCurrentState();
           sound.playWrong();
           showToast('Lernstand vollständig zurückgesetzt 🔄');
           render();
@@ -1246,12 +1491,14 @@ function render(): void {
       }
 
       if (action === 'toggle-sound') {
+        if (!transitionUi('toggle-sound')) return;
         sound.toggleMute();
         render();
         return;
       }
 
       if (action === 'next-question') {
+        if (!transitionUi('navigate-practice')) return;
         const questionIndex = currentQuiz.questions.findIndex((q) => q.id === state.currentQuestionId);
         if (questionIndex >= 0 && questionIndex < currentQuiz.questions.length - 1) {
           state.currentQuestionId = currentQuiz.questions[questionIndex + 1]?.id ?? null;
@@ -1264,9 +1511,10 @@ function render(): void {
       }
 
       if (action === 'review-next' && reviewQueue.length > 0) {
+        if (!transitionUi('navigate-practice')) return;
         state.currentQuestionId = reviewQueue[0] ?? currentQuiz.questions[0]?.id ?? null;
+        state.retryQuestionId = state.currentQuestionId;
         activeStageTab = 'quiz';
-        activeView = 'dashboard';
         saveCurrentState();
         sound.playClick();
         showToast('Wiederholungsfrage geladen 🔄');
@@ -1275,11 +1523,13 @@ function render(): void {
       }
 
       if (action === 'export-state') {
+        if (!transitionUi('export-state')) return;
         downloadCurrentState();
         return;
       }
 
       if (action === 'import-state') {
+        if (!transitionUi('import-state')) return;
         app.querySelector<HTMLInputElement>('[data-state-import-input]')?.click();
         return;
       }
@@ -1290,8 +1540,14 @@ function render(): void {
           MAX_EXAM_DURATION_SECONDS,
           Math.max(MIN_EXAM_DURATION_SECONDS, examDeck.length * EXAM_SECONDS_PER_QUESTION),
         );
-        state.examSession = startExamSession(selectedModule.moduleId, examDeck, Date.now(), durationSeconds);
-        activeView = 'dashboard';
+        const examSession = startExamSession(selectedModule.moduleId, examDeck, Date.now(), durationSeconds);
+        if (!examSession) {
+          showToast('Für dieses Modul ist keine Prüfung verfügbar.');
+          return;
+        }
+        if (!transitionUi('start-exam')) return;
+        activeMenuSection = null;
+        state.examSession = examSession;
         saveCurrentState();
         sound.playClick();
         render();
@@ -1299,6 +1555,13 @@ function render(): void {
       }
 
       if (action === 'close-exam') {
+        const session = state.examSession;
+        if (session?.status === 'active' && !window.confirm('Prüfung wirklich abbrechen? Dein aktueller Versuch wird beendet.')) return;
+        if (!transitionUi('close-exam')) return;
+        activeMenuSection = null;
+        for (const key of answerDrafts.keys()) {
+          if (key.startsWith('exam:')) answerDrafts.delete(key);
+        }
         state.examSession = null;
         saveCurrentState();
         sound.playClick();
@@ -1313,20 +1576,35 @@ function render(): void {
       }
 
       if (action === 'quick-test') {
-        state.currentQuestionId = currentQuiz.questions[1]?.id ?? currentQuiz.questions[0]?.id ?? null;
+        if (!transitionUi('quick-test')) return;
+        activeMenuSection = null;
+        const nextQuestion = currentQuiz.questions.find((question) =>
+          state.answeredQuestions[getQuestionAnswerKey(selectedModule.moduleId, question.id)] === undefined
+        );
+        const targetQuestion = nextQuestion ?? reviewQueue
+          .map((questionId) => currentQuiz.questions.find((question) => question.id === questionId))
+          .find((question) => question !== undefined);
+        if (!targetQuestion) {
+          showToast('Alle Fragen dieses Moduls sind erledigt. Wähle ein anderes Modul.');
+          return;
+        }
+        state.currentQuestionId = targetQuestion.id;
+        state.retryQuestionId = nextQuestion ? null : targetQuestion.id;
         activeStageTab = 'quiz';
-        activeView = 'dashboard';
-        showToast('Schnelltest aktiv 🚀');
         saveCurrentState();
         sound.playClick();
+        showToast('Schnelltest aktiv 🚀');
         render();
         return;
       }
 
-      state.currentQuestionId = currentQuiz.questions[0]?.id ?? null;
-      saveCurrentState();
-      sound.playClick();
-      render();
+      if (action === 'show-modules') {
+        if (!transitionUi('change-menu')) return;
+        activeMenuSection = 'modules';
+        render();
+        return;
+      }
+
     });
   });
 
