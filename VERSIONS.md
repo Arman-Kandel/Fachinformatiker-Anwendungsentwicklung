@@ -2,6 +2,11 @@
 
 > **Wichtig für Agents:** Bei jeder Anpassung am Codebase muss diese Datei um die vorgenommenen Änderungen ergänzt werden.
 
+## [0.2.9] - 2026-12-08
+### Verbessert
+- Modulkarten behalten im mobilen Auswahlmenü ihre volle Höhe; Details sind ohne Überlappungen scrollbar und der Dialog nutzt mehr verfügbare Breite und Höhe.
+- Quiz-, Theorie- und Quellen-Navigation bleibt sichtbar und ist als kompakte Segmentsteuerung gestaltet.
+
 ## [0.2.8] - 2026-12-08
 ### Verbessert
 - Hover-Menüs öffnen mit kurzer Intent-Verzögerung, schließen verzögert beim Wechsel zur Fläche und unterstützen Tastaturfokus, Escape mit Fokus-Rückgabe, Außenklick sowie Touch-Toggle ohne komplettes Neurendern.

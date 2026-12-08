@@ -219,10 +219,14 @@ function positionMenuPopover(button: HTMLButtonElement): void {
   if (!popover) return;
 
   const anchor = button.getBoundingClientRect();
-  const popoverWidth = Math.max(0, Math.min(420, window.innerWidth - 16));
+  const viewportInset = window.innerWidth <= 700 ? 4 : 8;
+  const popoverWidth = Math.max(0, Math.min(420, window.innerWidth - viewportInset * 2));
   const left = Math.max(
-    8,
-    Math.min(anchor.left + (anchor.width - popoverWidth) / 2, window.innerWidth - popoverWidth - 8),
+    viewportInset,
+    Math.min(
+      anchor.left + (anchor.width - popoverWidth) / 2,
+      window.innerWidth - popoverWidth - viewportInset,
+    ),
   );
   const anchorOffset = Math.max(
     8,
@@ -1251,14 +1255,14 @@ function render(): void {
                   <span class="pill" style="border-color: var(--purple-bright);">${escapeHtml(selectedModule.exam)}</span>
                   <h2>${escapeHtml(selectedModule.title)}</h2>
                 </div>
-                <div class="stage-tabs">
-                  <button class="stage-tab-btn ${activeStageTab === 'quiz' ? 'active' : ''}" type="button" data-stage-tab="quiz">
+                <div class="stage-tabs" role="group" aria-label="Lernbereich">
+                  <button class="stage-tab-btn ${activeStageTab === 'quiz' ? 'active' : ''}" type="button" data-stage-tab="quiz" aria-pressed="${activeStageTab === 'quiz'}">
                     🎯 Quiz
                   </button>
-                  <button class="stage-tab-btn ${activeStageTab === 'theory' ? 'active' : ''}" type="button" data-stage-tab="theory">
+                  <button class="stage-tab-btn ${activeStageTab === 'theory' ? 'active' : ''}" type="button" data-stage-tab="theory" aria-pressed="${activeStageTab === 'theory'}">
                     📖 Theorie (${selectedModule.sections.length})
                   </button>
-                  <button class="stage-tab-btn ${activeStageTab === 'sources' ? 'active' : ''}" type="button" data-stage-tab="sources">
+                  <button class="stage-tab-btn ${activeStageTab === 'sources' ? 'active' : ''}" type="button" data-stage-tab="sources" aria-pressed="${activeStageTab === 'sources'}">
                     📑 Quellen
                   </button>
                 </div>
