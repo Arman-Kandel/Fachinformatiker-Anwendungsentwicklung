@@ -446,6 +446,10 @@ describe('learning logic', () => {
       selectedModuleId: 'ap1-01-datenmodellierung',
       answeredQuestions: { 'ap1-01-datenmodellierung::q1': 1 },
       xp: 125,
+      coins: 125,
+      ownedStoreItems: ['theme-classic', 'celebration-coins', 'theme-ocean'],
+      equippedTheme: 'theme-ocean',
+      equippedCelebration: 'celebration-coins',
     };
     const exported = serializeAppState(state, '2026-11-10T12:00:00.000Z');
 
@@ -468,7 +472,21 @@ describe('learning logic', () => {
       lastUpdatedAt: null,
     };
 
-    expect(normalizeAppState({ selectedModuleId: 'module-one' }, fallback).xp).toBe(275);
+    expect(normalizeAppState({ selectedModuleId: 'module-one' }, fallback)).toMatchObject({
+      xp: 275,
+      coins: 275,
+    });
+    expect(normalizeAppState({
+      coins: 42,
+      xp: 275,
+      ownedStoreItems: ['theme-ocean', 'theme-ocean', 3],
+      equippedTheme: 'theme-ocean',
+    }, fallback)).toMatchObject({
+      coins: 42,
+      xp: 42,
+      ownedStoreItems: ['theme-ocean'],
+      equippedTheme: 'theme-ocean',
+    });
     expect(normalizeAppState({
       examSession: {
         moduleId: 'module-one',

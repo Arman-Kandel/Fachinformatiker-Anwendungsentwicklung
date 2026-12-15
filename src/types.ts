@@ -121,5 +121,9 @@ export type AppState = {
   examSession?: ExamSession | null;
   retryQuestionId?: string | null;
   xp?: number;
+  coins?: number;
+  ownedStoreItems?: string[];
+  equippedTheme?: string;
+  equippedCelebration?: string;
   lastUpdatedAt: string | null;
 };

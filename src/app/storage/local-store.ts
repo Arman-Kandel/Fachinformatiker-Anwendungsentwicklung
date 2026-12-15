@@ -133,7 +133,20 @@ function normalizeExamSession(value: unknown): ExamSession | null {
 
 export function normalizeAppState(value: unknown, fallback: AppState): AppState {
   const record = isRecord(value) ? value : {};
-  const xp = nonNegativeInteger(record['xp']);
+  const coinBalance = nonNegativeInteger(record['coins'])
+    ?? nonNegativeInteger(record['xp'])
+    ?? fallback.coins
+    ?? fallback.xp;
+  const ownedStoreItems = record['ownedStoreItems'];
+  const normalizedOwnedStoreItems = Array.isArray(ownedStoreItems)
+    ? [...new Set(ownedStoreItems.filter(isString))]
+    : fallback.ownedStoreItems ?? [];
+  const equippedTheme = isString(record['equippedTheme'])
+    ? record['equippedTheme']
+    : fallback.equippedTheme;
+  const equippedCelebration = isString(record['equippedCelebration'])
+    ? record['equippedCelebration']
+    : fallback.equippedCelebration;
   const nullableString = (key: string, defaultValue: string | null): string | null => {
     const entry = record[key];
     return entry === null || isString(entry) ? entry : defaultValue;
@@ -149,7 +162,12 @@ export function normalizeAppState(value: unknown, fallback: AppState): AppState 
     answeredQuestions: normalizeAnswerRecord(record['answeredQuestions'], fallback.answeredQuestions),
     examSession: normalizeExamSession(record['examSession']),
     retryQuestionId: nullableString('retryQuestionId', fallback.retryQuestionId ?? null),
-    ...(xp !== null || fallback.xp !== undefined ? { xp: xp ?? fallback.xp } : {}),
+    ...(coinBalance !== undefined ? { coins: coinBalance, xp: coinBalance } : {}),
+    ...(Array.isArray(ownedStoreItems) || fallback.ownedStoreItems !== undefined
+      ? { ownedStoreItems: normalizedOwnedStoreItems }
+      : {}),
+    ...(equippedTheme !== undefined ? { equippedTheme } : {}),
+    ...(equippedCelebration !== undefined ? { equippedCelebration } : {}),
     lastUpdatedAt: nullableString('lastUpdatedAt', fallback.lastUpdatedAt),
   };
 }

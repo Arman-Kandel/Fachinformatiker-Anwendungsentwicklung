@@ -41,10 +41,11 @@ Eine Übersicht aller Kernfunktionen, Spezial-Goodies und didaktischen Mechanism
    - Partikelexplosionen direkt am Klickpunkt bei korrekten Antworten.
    - Vollbild-Konfetti-Brunnen beim Erreichen von Meilensteinen und bestandenen Prüfungen.
 
-3. **Gamification HUD (XP & Streak)**
-   - **🔥 Streak-Flamme:** Pulsierender Flammeneffekt bei kontinuierlich richtigen Antworten.
-   - **⭐ Multiplikator-XP:** $+50 \times \text{Streak}$ XP pro gelöster Aufgabe.
-   - **Schwebende Belohnungs-Badges:** Animierte `+100 XP! 🔥 2x STREAK`-Pills steigen auf.
+3. **Spielmünzen & Lernladen**
+   - **🔥 Serienbonus:** Der Münzbetrag steigt mit jeder aufeinanderfolgenden richtigen Übungsantwort.
+   - **🪙 Serienbonus:** $+50 \times \text{Streak}$ Spielmünzen pro richtiger Übungsantwort; alte XP-Guthaben werden 1:1 übernommen.
+   - **Münz-Animationen:** Zähler laufen sichtbar hoch; gezeichnete Münzen fliegen vom Antwortpunkt auf, mit optionalem Münzregen oder Prisma-Konfetti.
+   - **Kosmetischer Shop:** Themes und Antwort-Feiereffekte mit klar ausgewiesenen Festpreisen. Keine Echtgeldkäufe, Zufallsboxen, zeitlichen Kaufanreize oder Vorteile in Prüfungen.
 
 4. **Micro-Interactions & Haptics**
    - Tastender Feedback-Wobble (`shake`) bei Fehlern zur sanften Fehlerkorrektur.

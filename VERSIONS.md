@@ -2,6 +2,16 @@
 
 > **Wichtig für Agents:** Bei jeder Anpassung am Codebase muss diese Datei um die vorgenommenen Änderungen ergänzt werden.
 
+## [0.3.0] - 2026-12-15
+### Hinzugefügt
+- Browser-lokaler Lernladen für Spielmünzen mit kaufbaren Cockpit-Themes und Antwort-Feiereffekten zu festen Preisen.
+- Münzregen, Serienbonus, animierter Kontostand und reduzierte Bewegung bei aktivierter Betriebssystem-Einstellung.
+
+### Verbessert
+- Vorhandene XP werden verlustfrei 1:1 zu Münzen; Bestand, Shop-Käufe und Ausrüstung werden exportiert und beim Import validiert.
+- Neun kleine Navigationssegmente sind in Lernen, Üben, Shop und Profil zusammengefasst.
+- Shop-Artikel sind kosmetisch; es gibt keine Echtgeldkäufe, Zufallskäufe oder Prüfungsvorteile.
+
 ## [0.2.9] - 2026-12-08
 ### Verbessert
 - Modulkarten behalten im mobilen Auswahlmenü ihre volle Höhe; Details sind ohne Überlappungen scrollbar und der Dialog nutzt mehr verfügbare Breite und Höhe.

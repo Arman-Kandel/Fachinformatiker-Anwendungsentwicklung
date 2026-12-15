@@ -5,6 +5,14 @@ import { escapeHtml, renderSimpleMarkdown } from './lib/html';
 import { sound, confetti, triggerRewardPill } from './lib/juice';
 import { transitionUiFlow } from './lib/ui-flow';
 import type { UiFlowEvent, UiFlowState } from './lib/ui-flow';
+import {
+  DEFAULT_CELEBRATION_ID,
+  DEFAULT_OWNED_STORE_ITEMS,
+  DEFAULT_THEME_ID,
+  getStoreItem,
+  purchaseStoreItem,
+  STORE_ITEMS,
+} from './lib/store';
 import featuresMarkdown from '../FEATURES.md?raw';
 import versionsMarkdown from '../VERSIONS.md?raw';
 import {
@@ -37,15 +45,10 @@ const MIN_EXAM_DURATION_SECONDS = 5 * 60;
 const MAX_EXAM_DURATION_SECONDS = 20 * 60;
 const MAX_STATE_IMPORT_BYTES = 1_000_000;
 const MENU_SECTIONS = [
-  { id: 'modules', label: 'Module' },
-  { id: 'agenda', label: 'Heute üben' },
-  { id: 'quick-test', label: 'Schnelltest' },
-  { id: 'exam', label: 'Prüfung' },
-  { id: 'export', label: 'Sichern' },
-  { id: 'import', label: 'Importieren' },
-  { id: 'sound', label: 'Sound' },
-  { id: 'status', label: 'Lernstand' },
-  { id: 'settings', label: 'Einstellungen' },
+  { id: 'learning', label: 'Lernen' },
+  { id: 'practice', label: 'Üben' },
+  { id: 'store', label: 'Shop' },
+  { id: 'profile', label: 'Profil' },
 ] as const;
 type MenuSection = typeof MENU_SECTIONS[number]['id'];
 const moduleCatalog = getModuleCatalog();
@@ -62,6 +65,8 @@ function readLegacyXp(): number {
   }
 }
 
+const initialCoins = readLegacyXp();
+
 const defaultState: AppState = {
   resumeModuleId: firstModule?.moduleId ?? null,
   currentQuestionId: getQuizByModuleId(firstModule?.moduleId ?? '')?.questions[0]?.id ?? null,
@@ -72,7 +77,11 @@ const defaultState: AppState = {
   answeredQuestions: {},
   examSession: null,
   retryQuestionId: null,
-  xp: readLegacyXp(),
+  xp: initialCoins,
+  coins: initialCoins,
+  ownedStoreItems: [...DEFAULT_OWNED_STORE_ITEMS],
+  equippedTheme: DEFAULT_THEME_ID,
+  equippedCelebration: DEFAULT_CELEBRATION_ID,
   lastUpdatedAt: null,
 };
 
@@ -171,10 +180,26 @@ function reconcileStateWithContent(candidate: AppState): AppState {
   const retryQuestionId = candidate.retryQuestionId && selectedReviewQueue.includes(candidate.retryQuestionId)
     ? candidate.retryQuestionId
     : null;
-  const xp = candidate.xp;
-  const validXp = typeof xp === 'number' && Number.isSafeInteger(xp) && xp >= 0
-    ? xp
-    : defaultState.xp ?? 0;
+  const candidateCoins = candidate.coins ?? candidate.xp;
+  const validCoins = typeof candidateCoins === 'number' && Number.isSafeInteger(candidateCoins) && candidateCoins >= 0
+    ? candidateCoins
+    : defaultState.coins ?? 0;
+  const ownedStoreItems = [...new Set([
+    ...DEFAULT_OWNED_STORE_ITEMS,
+    ...(candidate.ownedStoreItems ?? []).filter((itemId) =>
+      DEFAULT_OWNED_STORE_ITEMS.includes(itemId) || getStoreItem(itemId) !== undefined
+    ),
+  ])];
+  const candidateTheme = candidate.equippedTheme ?? '';
+  const candidateCelebration = candidate.equippedCelebration ?? '';
+  const equippedTheme = ownedStoreItems.includes(candidateTheme)
+    && (candidateTheme === DEFAULT_THEME_ID || getStoreItem(candidateTheme)?.category === 'theme')
+    ? candidateTheme
+    : DEFAULT_THEME_ID;
+  const equippedCelebration = ownedStoreItems.includes(candidateCelebration)
+    && (candidateCelebration === DEFAULT_CELEBRATION_ID || getStoreItem(candidateCelebration)?.category === 'celebration')
+    ? candidateCelebration
+    : DEFAULT_CELEBRATION_ID;
 
   return {
     ...candidate,
@@ -187,7 +212,11 @@ function reconcileStateWithContent(candidate: AppState): AppState {
     moduleProgress,
     examSession,
     retryQuestionId,
-    xp: validXp,
+    xp: validCoins,
+    coins: validCoins,
+    ownedStoreItems,
+    equippedTheme,
+    equippedCelebration,
   };
 }
 
@@ -204,6 +233,7 @@ let uiFlowState: UiFlowState = state.examSession?.status === 'active'
   ? 'exam-active'
   : state.examSession ? 'exam-result' : 'learning';
 let activeStageTab: 'quiz' | 'theory' | 'sources' = 'quiz';
+let activeLearningMenuView: 'modules' | 'agenda' = 'modules';
 let activeSortMode: 'relevanz' | 'schwierigkeit' | 'fortschritt' | 'alphabetisch' = 'relevanz';
 let activeModuleFilter: 'alle' | 'hoch' | 'offen' = 'alle';
 let activeMenuSection: MenuSection | null = null;
@@ -211,7 +241,10 @@ let menuOpenTimer: number | null = null;
 let menuCloseTimer: number | null = null;
 let restoringMenuFocus = false;
 let streak = 0;
-let xp = state.xp ?? defaultState.xp ?? 0;
+let coins = state.coins ?? state.xp ?? 0;
+let animateCoinBalance = false;
+let coinAnimationFrom: number | null = null;
+let coinAnimationFrame: number | null = null;
 const answerDrafts = new Map<string, QuestionAnswer>();
 
 function positionMenuPopover(button: HTMLButtonElement): void {
@@ -357,6 +390,32 @@ function showToast(msg: string): void {
     if (el) el.remove();
   }, 3200);
   render();
+}
+
+function getOwnedStoreItems(): string[] {
+  return state.ownedStoreItems ?? [...DEFAULT_OWNED_STORE_ITEMS];
+}
+
+function formatCoins(value: number): string {
+  return new Intl.NumberFormat('de-DE').format(value);
+}
+
+function awardCoins(gain: number, streakCount: number, originX: number, originY: number): void {
+  coinAnimationFrom ??= coins;
+  coins += gain;
+  state.coins = coins;
+  state.xp = coins;
+  animateCoinBalance = true;
+  sound.playSuccess(streakCount);
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const celebration = state.equippedCelebration ?? DEFAULT_CELEBRATION_ID;
+    if (celebration === 'celebration-prism') confetti.burst(originX, originY, 55);
+    if (celebration === 'celebration-gold-rain') confetti.coinBurst(originX, originY, 32);
+    else confetti.coinBurst(originX, originY, celebration === 'celebration-prism' ? 22 : 14);
+  }
+
+  triggerRewardPill(`+${formatCoins(gain)} Münzen${streakCount > 1 ? ` · Serie x${streakCount}` : ''}`, originX, originY);
 }
 
 function ensureModuleState(moduleId: string): void {
@@ -734,7 +793,7 @@ function renderQuestion(question: Question): string {
           <div class="result-feedback-card ${isCorrect ? 'correct-feedback' : 'incorrect-feedback'}">
             <div class="feedback-headline">
               <strong>${isCorrect ? '✨ Fantastisch! Richtig beantwortet' : '💡 Nicht ganz richtig'}</strong>
-              ${isCorrect ? `<span class="pill" style="border-color: var(--green); color: var(--green);">+${50 * Math.max(1, streak)} XP</span>` : ''}
+              ${isCorrect ? `<span class="pill" style="border-color: var(--green); color: var(--green);">+${formatCoins(50 * Math.max(1, streak))} Münzen</span>` : ''}
             </div>
             ${!isCorrect ? `<p class="feedback-text">Deine Antwort: ${escapeHtml(renderAnswerSummary(question, selectedAnswer))}<br>Korrekt: ${escapeHtml(renderCorrectAnswerSummary(question))}</p>` : ''}
             <p class="feedback-text">${escapeHtml(question.explanation)}</p>
@@ -786,6 +845,7 @@ function renderExamSession(session: ExamSession): string {
           <div>
             <span class="pill" style="border-color: var(--green); color: var(--green);">Prüfung läuft</span>
             <strong style="margin-left: 8px;">${escapeHtml(module.title)}</strong>
+            <span class="exam-wallet">🪙 ${formatCoins(coins)}</span>
           </div>
           <div class="exam-timer-clock" data-exam-timer>${escapeHtml(formatExamTime(remaining))}</div>
           <button type="button" data-action="close-exam">Abbrechen</button>
@@ -908,15 +968,10 @@ function savePracticeAnswer(question: Question, answer: QuestionAnswer, event?: 
   } else {
     streak++;
     const gain = 50 * streak;
-    xp += gain;
-    state.xp = xp;
-    sound.playSuccess(streak);
-
     const mouseEvent = event instanceof MouseEvent ? event : null;
     const originX = mouseEvent?.clientX || window.innerWidth / 2;
     const originY = mouseEvent?.clientY || window.innerHeight / 2;
-    confetti.burst(originX, originY, 35);
-    triggerRewardPill(`+${gain} XP! ${streak > 1 ? `🔥 ${streak}x STREAK` : '🎯'}`, originX, originY);
+    awardCoins(gain, streak, originX, originY);
   }
 
   state.reviewQueue[selectedModule.moduleId] = [...new Set(nextReviewQueue)];
@@ -1009,7 +1064,7 @@ async function restoreStateFromFile(file: File): Promise<void> {
   }
 
   Object.assign(state, imported);
-  xp = imported.xp ?? 0;
+  coins = imported.coins ?? imported.xp ?? 0;
   streak = 0;
   answerDrafts.clear();
   restoreUiFlowFromState();
@@ -1034,6 +1089,14 @@ function downloadCurrentState(): void {
 
 function render(): void {
   clearMenuTimers();
+  if (coinAnimationFrame !== null) {
+    window.cancelAnimationFrame(coinAnimationFrame);
+    coinAnimationFrame = null;
+  }
+  const coinCountFrom = coinAnimationFrom;
+  coinAnimationFrom = null;
+  const pulseCoinBalance = animateCoinBalance;
+  animateCoinBalance = false;
   if (examTimer !== null) {
     window.clearInterval(examTimer);
     examTimer = null;
@@ -1060,43 +1123,42 @@ function render(): void {
   const mastery = getMasteryLevel(progress);
   ensureModuleState(selectedModule.moduleId);
 
-  const menuContents: Record<MenuSection, string> = {
-    modules: examSession ? '' : `
-      <div class="menu-popover-title">Module (${moduleCatalog.length})</div>
-      <div class="sidebar-controls">
-        <label>
-          <span>Sortieren</span>
-          <select data-sort-mode aria-label="Module sortieren">
-            <option value="relevanz" ${activeSortMode === 'relevanz' ? 'selected' : ''}>Prüfungsrelevanz</option>
-            <option value="schwierigkeit" ${activeSortMode === 'schwierigkeit' ? 'selected' : ''}>Schwierigkeit</option>
-            <option value="fortschritt" ${activeSortMode === 'fortschritt' ? 'selected' : ''}>Fortschritt</option>
-            <option value="alphabetisch" ${activeSortMode === 'alphabetisch' ? 'selected' : ''}>Alphabetisch</option>
-          </select>
-        </label>
-        <label>
-          <span>Filter</span>
-          <select data-module-filter aria-label="Module filtern">
-            <option value="alle" ${activeModuleFilter === 'alle' ? 'selected' : ''}>Alle</option>
-            <option value="hoch" ${activeModuleFilter === 'hoch' ? 'selected' : ''}>Hohe Relevanz</option>
-            <option value="offen" ${activeModuleFilter === 'offen' ? 'selected' : ''}>Nicht abgeschlossen</option>
-          </select>
-        </label>
-      </div>
-      <div class="sidebar-scrollable">
-        ${sortedModuleIndex.map(renderModuleCard).join('')}
-      </div>
-      <div class="menu-popover-footer">
-        <span>Genauigkeit <strong>${computeAccuracy(progress.correct, progress.total)}%</strong></span>
-        <span>Gelöst <strong>${progress.seen}/${progress.total}</strong></span>
-        <button class="review-badge-btn" type="button" data-action="review-next" ${reviewQueue.length === 0 ? 'disabled' : ''}>
-          <span>Wiederholungs-Queue</span><strong>${reviewQueue.length}</strong>
-        </button>
-      </div>
-    `,
-    agenda: examSession ? '' : `
-      <div class="menu-popover-title">Heute üben (${studyAgenda.length})</div>
-      <div class="sidebar-scrollable">
-        ${studyAgenda.length > 0 ? studyAgenda.map((item, index) => `
+  const ownedStoreItems = getOwnedStoreItems();
+  document.documentElement.dataset['storeTheme'] = state.equippedTheme ?? DEFAULT_THEME_ID;
+  const moduleListView = `
+    <div class="sidebar-controls">
+      <label>
+        <span>Sortieren</span>
+        <select data-sort-mode aria-label="Module sortieren">
+          <option value="relevanz" ${activeSortMode === 'relevanz' ? 'selected' : ''}>Prüfungsrelevanz</option>
+          <option value="schwierigkeit" ${activeSortMode === 'schwierigkeit' ? 'selected' : ''}>Schwierigkeit</option>
+          <option value="fortschritt" ${activeSortMode === 'fortschritt' ? 'selected' : ''}>Fortschritt</option>
+          <option value="alphabetisch" ${activeSortMode === 'alphabetisch' ? 'selected' : ''}>Alphabetisch</option>
+        </select>
+      </label>
+      <label>
+        <span>Filter</span>
+        <select data-module-filter aria-label="Module filtern">
+          <option value="alle" ${activeModuleFilter === 'alle' ? 'selected' : ''}>Alle</option>
+          <option value="hoch" ${activeModuleFilter === 'hoch' ? 'selected' : ''}>Hohe Relevanz</option>
+          <option value="offen" ${activeModuleFilter === 'offen' ? 'selected' : ''}>Nicht abgeschlossen</option>
+        </select>
+      </label>
+    </div>
+    <div class="sidebar-scrollable">
+      ${sortedModuleIndex.map(renderModuleCard).join('')}
+    </div>
+    <div class="menu-popover-footer">
+      <span>Genauigkeit <strong>${computeAccuracy(progress.correct, progress.total)}%</strong></span>
+      <span>Gelöst <strong>${progress.seen}/${progress.total}</strong></span>
+      <button class="review-badge-btn" type="button" data-action="review-next" ${reviewQueue.length === 0 ? 'disabled' : ''}>
+        <span>Wiederholungs-Queue</span><strong>${reviewQueue.length}</strong>
+      </button>
+    </div>
+  `;
+  const agendaListView = studyAgenda.length > 0
+    ? `<div class="sidebar-scrollable">
+        ${studyAgenda.map((item, index) => `
           <button class="agenda-item" type="button" data-agenda-module="${escapeHtml(item.moduleId)}" data-agenda-question="${escapeHtml(item.questionId)}">
             <span class="agenda-order">${String(index + 1).padStart(2, '0')}</span>
             <div class="agenda-copy">
@@ -1105,63 +1167,92 @@ function render(): void {
             </div>
             <span class="agenda-arrow">→</span>
           </button>
-        `).join('') : '<p class="menu-empty-state">Alle Tagesaufgaben erledigt! 🎉</p>'}
+        `).join('')}
+      </div>`
+    : '<p class="menu-empty-state">Alle Tagesaufgaben erledigt! 🎉</p>';
+  const menuContents: Record<MenuSection, string> = {
+    learning: examSession ? '' : `
+      <div class="menu-popover-title">Lernen</div>
+      <div class="menu-subnav" role="group" aria-label="Lernmenü">
+        <button type="button" class="${activeLearningMenuView === 'modules' ? 'active' : ''}" data-learning-view="modules" aria-pressed="${activeLearningMenuView === 'modules'}">Module (${moduleCatalog.length})</button>
+        <button type="button" class="${activeLearningMenuView === 'agenda' ? 'active' : ''}" data-learning-view="agenda" aria-pressed="${activeLearningMenuView === 'agenda'}">Heute üben (${studyAgenda.length})</button>
       </div>
+      ${activeLearningMenuView === 'modules' ? moduleListView : agendaListView}
     `,
-    'quick-test': examSession ? '' : `
-      <div class="menu-popover-title">Schnelltest</div>
-      <button class="menu-action" type="button" data-action="quick-test">Schnelltest starten</button>
+    practice: examSession ? '' : `
+      <div class="menu-popover-title">Üben & Prüfen</div>
+      <button class="menu-action" type="button" data-action="quick-test">⚡ Schnelltest starten</button>
+      <button class="menu-action" type="button" data-action="exam-mode">📝 Prüfungssimulation starten</button>
+      <p class="menu-empty-state">Deine Antworten im Übungsmodus bringen Münzen. Prüfungen bleiben frei von Shop-Vorteilen.</p>
     `,
-    exam: examSession ? '' : `
-      <div class="menu-popover-title">Prüfungssimulation</div>
-      <button class="menu-action" type="button" data-action="exam-mode">Prüfung starten</button>
+    store: `
+      <div class="store-heading">
+        <div>
+          <div class="menu-popover-title">Lernladen</div>
+          <p>Nur Spielmünzen · kosmetische Extras · keine Zufallskäufe</p>
+        </div>
+        <div class="store-balance" aria-live="polite">
+          <span aria-hidden="true">🪙</span>
+          <strong class="coin-balance ${pulseCoinBalance ? 'is-changing' : ''}">${formatCoins(coins)}</strong>
+          <small>Münzen</small>
+        </div>
+      </div>
+      <div class="store-grid">
+        ${STORE_ITEMS.map((item) => {
+          const owned = ownedStoreItems.includes(item.id);
+          const equipped = item.category === 'theme'
+            ? state.equippedTheme === item.id
+            : state.equippedCelebration === item.id;
+          const canBuy = coins >= item.price && !examSession;
+          const action = owned
+            ? `<button type="button" class="store-action" data-store-equip="${item.id}" ${equipped || examSession ? 'disabled' : ''}>${equipped ? '✓ Ausgerüstet' : 'Ausrüsten'}</button>`
+            : `<button type="button" class="store-action" data-store-buy="${item.id}" ${canBuy ? '' : 'disabled'}>${examSession ? 'Prüfung läuft' : `🪙 ${formatCoins(item.price)} kaufen`}</button>`;
+          return `
+            <article class="store-item store-item--${item.category} store-item--${item.id} ${owned ? 'is-owned' : ''}">
+              <div class="store-item-preview" aria-hidden="true">${item.category === 'theme' ? '◈' : '✦'}</div>
+              <div class="store-item-copy">
+                <strong>${escapeHtml(item.name)}</strong>
+                <small>${escapeHtml(item.description)}</small>
+                <span>${item.category === 'theme' ? 'Cockpit-Design' : 'Antwort-Animation'}</span>
+              </div>
+              ${action}
+            </article>
+          `;
+        }).join('')}
+      </div>
+      <p class="store-footnote">Richtige Antworten bringen 50 Münzen, plus Serienbonus. Käufe verändern keine Lerninhalte oder Prüfungsergebnisse.</p>
     `,
-    export: `
-      <div class="menu-popover-title">Lernstand sichern</div>
-      <button class="menu-action" type="button" data-action="export-state">Als JSON exportieren</button>
-    `,
-    import: `
-      <div class="menu-popover-title">Lernstand importieren</div>
-      <button class="menu-action" type="button" data-action="import-state" ${examSession ? 'disabled' : ''}>JSON-Datei auswählen</button>
-      <input type="file" accept="application/json,.json" data-state-import-input hidden>
-    `,
-    sound: `
-      <div class="menu-popover-title">Sound</div>
-      <button class="menu-action" type="button" data-action="toggle-sound">
-        ${sound.isMuted() ? 'Sound aktivieren' : 'Sound stummschalten'}
-      </button>
-    `,
-    status: `
-      <div class="menu-popover-title">Lernstand</div>
+    profile: `
+      <div class="menu-popover-title">Profil & Lernstand</div>
       <div class="menu-status-list">
-        <span>🔥 Serie</span><strong>${streak}</strong>
-        <span>⭐ Erfahrungspunkte</span><strong>${xp} XP</strong>
+        <span>🔥 Aktuelle Serie</span><strong>${streak}</strong>
+        <span>🪙 Spielmünzen</span><strong class="coin-balance">${formatCoins(coins)}</strong>
         <span>🏆 Mastery</span><strong>${escapeHtml(mastery.label)} (${mastery.percent}%)</strong>
       </div>
-    `,
-    settings: examSession ? '' : `
-      <div class="menu-popover-title">Einstellungen</div>
-      <button class="menu-action" type="button" data-action="open-settings">Einstellungen öffnen</button>
+      <div class="profile-actions">
+        <button class="menu-action" type="button" data-action="export-state">💾 Lernstand sichern</button>
+        <button class="menu-action" type="button" data-action="import-state" ${examSession ? 'disabled' : ''}>📂 Lernstand importieren</button>
+        <button class="menu-action" type="button" data-action="toggle-sound">${sound.isMuted() ? '🔇 Sound aktivieren' : '🔊 Sound stummschalten'}</button>
+        <button class="menu-action" type="button" data-action="open-settings" ${examSession ? 'disabled' : ''}>⚙️ Einstellungen</button>
+      </div>
     `,
   };
   const menuMarkup = uiFlowState === 'settings'
     ? '<button class="menu-segment menu-segment--back" type="button" data-action="close-settings" aria-label="Zurück zum Dashboard" title="Zurück zum Dashboard"></button>'
     : MENU_SECTIONS.map(({ id, label }) => {
-      const menuDisabled = examSession !== null
-        && id !== 'export'
-        && id !== 'sound'
-        && id !== 'status';
+      const menuDisabled = examSession !== null && (id === 'learning' || id === 'practice');
+      const menuLabel = id === 'store' ? `${label}, ${formatCoins(coins)} Münzen` : label;
       return `
         <div class="menu-segment-container ${activeMenuSection === id ? 'is-open' : ''}">
           <button
             class="menu-segment menu-segment--${id}"
             type="button"
             data-menu-section="${id}"
-            aria-label="${escapeHtml(label)}"
+            aria-label="${escapeHtml(menuLabel)}"
             aria-controls="menu-${id}"
             aria-haspopup="true"
             aria-expanded="${activeMenuSection === id}"
-            title="${escapeHtml(label)}"
+            title="${escapeHtml(menuLabel)}"
             ${menuDisabled ? 'disabled' : ''}
           ></button>
           ${menuContents[id] ? `<div class="menu-popover" id="menu-${id}" role="region" aria-label="${escapeHtml(label)}">${menuContents[id]}</div>` : ''}
@@ -1216,7 +1307,7 @@ function render(): void {
             <div class="settings-row">
               <div class="settings-label">
                 <strong>Lernstand zurücksetzen</strong>
-                <small>Löscht alle gespeicherten Antworten, Queues und XP aus dem lokalen Browser-Speicher</small>
+                <small>Löscht alle gespeicherten Antworten, Queues und Spielmünzen aus dem lokalen Browser-Speicher</small>
               </div>
               <button type="button" data-action="reset-state" style="border-color: var(--red); color: var(--red);">
                 ⚠️ Alles zurücksetzen
@@ -1254,6 +1345,10 @@ function render(): void {
                 <div class="stage-title-wrap">
                   <span class="pill" style="border-color: var(--purple-bright);">${escapeHtml(selectedModule.exam)}</span>
                   <h2>${escapeHtml(selectedModule.title)}</h2>
+                </div>
+                <div class="stage-wallet ${pulseCoinBalance ? 'is-changing' : ''}" aria-label="${formatCoins(coins)} Spielmünzen" title="Spielmünzen">
+                  <span aria-hidden="true">🪙</span>
+                  <strong class="coin-balance">${formatCoins(coins)}</strong>
                 </div>
                 <div class="stage-tabs" role="group" aria-label="Lernbereich">
                   <button class="stage-tab-btn ${activeStageTab === 'quiz' ? 'active' : ''}" type="button" data-stage-tab="quiz" aria-pressed="${activeStageTab === 'quiz'}">
@@ -1313,6 +1408,31 @@ function render(): void {
       ${validationErrors.length > 0 ? `<div style="display:none;" class="validation-warning">${escapeHtml(validationErrors.join(', '))}</div>` : ''}
     </div>
   `;
+
+  if (coinCountFrom !== null && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const coinCountTo = coins;
+    const animationStartedAt = performance.now();
+    const animateCount = (timestamp: number): void => {
+    const progress = Math.min(1, (timestamp - animationStartedAt) / 720);
+    const easedProgress = 1 - Math.pow(1 - progress, 3);
+    const displayedBalance = formatCoins(Math.round(
+      coinCountFrom + (coinCountTo - coinCountFrom) * easedProgress,
+    ));
+    app.querySelectorAll('.coin-balance').forEach((balance) => {
+      balance.textContent = displayedBalance;
+    });
+    if (progress < 1) coinAnimationFrame = window.requestAnimationFrame(animateCount);
+    else coinAnimationFrame = null;
+    };
+    coinAnimationFrame = window.requestAnimationFrame(animateCount);
+  }
+
+  if (pulseCoinBalance) {
+    window.setTimeout(() => {
+      app.querySelectorAll('.coin-balance.is-changing').forEach((balance) => balance.classList.remove('is-changing'));
+      app.querySelector('.stage-wallet')?.classList.remove('is-changing');
+    }, 850);
+  }
 
   positionOpenMenuPopovers();
 
@@ -1383,6 +1503,61 @@ function render(): void {
       activeModuleFilter = select.value;
       render();
     }
+  });
+
+  app.querySelectorAll<HTMLButtonElement>('[data-learning-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const view = button.getAttribute('data-learning-view');
+      if (view !== 'modules' && view !== 'agenda') return;
+      activeLearningMenuView = view;
+      render();
+    });
+  });
+
+  app.querySelectorAll<HTMLButtonElement>('[data-store-buy]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (state.examSession) return;
+      const itemId = button.getAttribute('data-store-buy');
+      if (!itemId) return;
+      const result = purchaseStoreItem(coins, getOwnedStoreItems(), itemId);
+      if (result.status !== 'purchased') {
+        const message = result.status === 'insufficient-funds'
+          ? 'Dafür fehlen noch Münzen. Richtige Übungsantworten bringen neue dazu.'
+          : result.status === 'already-owned' ? 'Diesen Artikel besitzt du bereits.' : 'Shop-Artikel nicht gefunden.';
+        showToast(message);
+        return;
+      }
+
+      coins = result.balance;
+      coinAnimationFrom ??= coins + result.item.price;
+      animateCoinBalance = true;
+      state.coins = result.balance;
+      state.xp = result.balance;
+      state.ownedStoreItems = result.ownedItems;
+      saveCurrentState();
+      const bounds = button.getBoundingClientRect();
+      const originX = bounds.left + bounds.width / 2;
+      const originY = bounds.top + bounds.height / 2;
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        confetti.coinBurst(originX, originY, 24);
+      }
+      triggerRewardPill(`−${formatCoins(result.item.price)} Münzen`, originX, originY);
+      sound.playSuccess();
+      showToast(`${result.item.name} gehört jetzt dir!`);
+    });
+  });
+
+  app.querySelectorAll<HTMLButtonElement>('[data-store-equip]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const itemId = button.getAttribute('data-store-equip');
+      const item = itemId ? getStoreItem(itemId) : undefined;
+      if (!item || !getOwnedStoreItems().includes(item.id) || state.examSession) return;
+      if (item.category === 'theme') state.equippedTheme = item.id;
+      else state.equippedCelebration = item.id;
+      saveCurrentState();
+      sound.playSuccess();
+      showToast(`${item.name} ausgerüstet!`);
+    });
   });
 
   document.querySelectorAll('[data-stage-tab]').forEach((btn) => {
@@ -1599,12 +1774,14 @@ function render(): void {
       }
 
       if (action === 'reset-state') {
-        if (window.confirm('Möchtest du wirklich deinen gesamten lokalen Lernstand und XP zurücksetzen?')) {
+        if (window.confirm('Möchtest du wirklich deinen gesamten lokalen Lernstand und Spielmünzen zurücksetzen?')) {
           if (!transitionUi('reset-state')) return;
           removeAppState(STORAGE_KEY);
           removeAppState('ihk-xp');
           Object.assign(state, createDefaultState());
-          xp = 0;
+          coins = 0;
+          coinAnimationFrom = null;
+          state.coins = 0;
           state.xp = 0;
           streak = 0;
           answerDrafts.clear();
@@ -1729,7 +1906,8 @@ function render(): void {
 
       if (action === 'show-modules') {
         if (!transitionUi('change-menu')) return;
-        activeMenuSection = 'modules';
+        activeMenuSection = 'learning';
+        activeLearningMenuView = 'modules';
         render();
         return;
       }

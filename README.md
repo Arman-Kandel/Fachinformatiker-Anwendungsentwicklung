@@ -9,13 +9,14 @@ https://arman-kandel.github.io/Fachinformatiker-Anwendungsentwicklung/
 - modulare Lernpfade für AP1 und AP2
 - lokale, browser-basierte Persistenz ohne Backend
 - JSON-Export und validierter Import des lokalen Lernstands
-- XP werden zusammen mit dem Lernstand gespeichert und exportiert; nicht mehr verfügbare oder ungültige Antworten werden beim Laden abgeglichen
+- Spielmünzen werden lokal gespeichert und exportiert; alte XP-Guthaben werden verlustfrei 1:1 migriert
+- Münz-Shop mit freischaltbaren Cockpit-Themes und Antwort-Animationen; keine Echtgeldkäufe, Zufallskäufe oder Prüfungsvorteile
 - Quellenbelege je Lernmodul und Frage
 - gemischte Antwortreihenfolge sowie Single-Choice, Richtig/Falsch, Mehrfachauswahl, Freitext und Sortieraufgaben
 - Wiederholungs-Queue für falsch beantwortete Fragen
 - Mastery-Status, zeitbegrenzte Kurzprüfung und Ergebnisreview
 - Tagesagenda mit priorisierten Wiederholungen und offenen Fragen
-- kontrastreiches, helles Lern-Cockpit mit dunkelblauer Basis; jedes Header-Werkzeug klappt einzeln per Hover/Fokus aus
+- kontrastreiches Lern-Cockpit mit vier gruppierten, farbigen Menüs und einem dauerhaft sichtbaren Münzstand
 - statische Auslieferung über GitHub Pages
 
 Gespeicherte Einzelantworten aus älteren Versionen bleiben als numerische Antworten erhalten. Neue Antworttypen werden zusätzlich als Listen oder Textwerte lokal gespeichert.

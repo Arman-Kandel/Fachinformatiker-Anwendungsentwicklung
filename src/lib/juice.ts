@@ -156,6 +156,7 @@ interface Particle {
   alpha: number;
   rotation: number;
   vRot: number;
+  kind: 'confetti' | 'coin';
 }
 
 class ConfettiEngine {
@@ -208,12 +209,42 @@ class ConfettiEngine {
         alpha: 1,
         rotation: Math.random() * 360,
         vRot: (Math.random() - 0.5) * 15,
+        kind: 'confetti',
       });
     }
 
     if (this.animId === null) {
       this.loop();
     }
+  }
+
+  public coinBurst(originX?: number, originY?: number, count: number = 14): void {
+    this.initCanvas();
+    if (!this.ctx || !this.canvas) return;
+
+    const x = originX ?? window.innerWidth / 2;
+    const y = originY ?? window.innerHeight / 2;
+    const safeCount = Math.max(0, Math.min(60, Math.floor(count)));
+    const colors = ['#ffd76a', '#f4b942', '#e59a18', '#fff0a6'];
+
+    for (let i = 0; i < safeCount; i++) {
+      const angle = (Math.PI * 2 * i) / safeCount + (Math.random() - 0.5) * 0.45;
+      const speed = 3 + Math.random() * 5;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3,
+        color: colors[i % colors.length] ?? '#ffd76a',
+        size: 9 + Math.random() * 5,
+        alpha: 1,
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 24,
+        kind: 'coin',
+      });
+    }
+
+    if (this.particles.length > 0 && this.animId === null) this.loop();
   }
 
   private loop = (): void => {
@@ -239,7 +270,19 @@ class ConfettiEngine {
       this.ctx.rotate((p.rotation * Math.PI) / 180);
       this.ctx.globalAlpha = Math.max(0, p.alpha);
       this.ctx.fillStyle = p.color;
-      this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      if (p.kind === 'coin') {
+        this.ctx.beginPath();
+        this.ctx.ellipse(0, 0, p.size * 0.48, p.size * 0.38, 0, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.strokeStyle = '#fff2b0';
+        this.ctx.lineWidth = 1.5;
+        this.ctx.stroke();
+        this.ctx.beginPath();
+        this.ctx.ellipse(0, 0, p.size * 0.28, p.size * 0.2, 0, 0, Math.PI * 2);
+        this.ctx.stroke();
+      } else {
+        this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      }
       this.ctx.restore();
     }
 
@@ -256,7 +299,7 @@ export const confetti = new ConfettiEngine();
 export function triggerRewardPill(text: string, x?: number, y?: number): void {
   if (typeof document === 'undefined') return;
   const pill = document.createElement('div');
-  pill.className = 'dopamine-reward-pill';
+  pill.className = 'dopamine-reward-pill coin-reward-pill';
   pill.textContent = text;
   pill.style.position = 'fixed';
   pill.style.left = `${x ?? window.innerWidth / 2}px`;
